@@ -60,7 +60,7 @@ jobs:
   publish:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/aws-replica' && vars.POB2_AWS_TEST_PUBLISH == 'true')
+      (github.event_name == 'push' && github.ref == 'refs/heads/aws-replica' && github.actor == github.repository_owner)
     needs: container
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -76,7 +76,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ vars.POB2_AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ vars.POB2_AWS_DEPLOY_ROLE_ARN || 'arn:aws:iam::062577348976:role/pob2-aws-replica-registry-GitHubDeployRole-3DJAXLx6Ze00' }}
       - name: Verify active Free plan before using ECR or Lambda
         run: |
           plan="$(aws freetier get-account-plan-state --region us-east-1)"

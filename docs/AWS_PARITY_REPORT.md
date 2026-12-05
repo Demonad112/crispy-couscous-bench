@@ -9,10 +9,20 @@ The target import is `73d29892ff93eb8ee99ac5262b25e2930316459e`. Its tree `acfe2
 | Layout, responsive CSS, assets, WASM data | index.html, styles.css, wasm/ | CSS and WASM assets match byte for byte. Engine status copy and endpoint wiring are the intentional HTML changes. |
 | Import, decode, audit, comparison and exports | js/pob2-decoder.js, js/pob2-diff.js, js/pob2-card-export.js, js/app.js | Core feature logic preserved. |
 | Browser calculation and ranking | js/pob2-wasm-worker.js, js/go-deeper.js, tests/unit | JS unit tests passed locally. |
-| Native PoB2, calculations, scenarios, cache | worker/server.py, headless_calc.lua | Python unit tests passed locally. Native parity requires actual responses and an AWS invocation. |
-| AutoConfig | inspect, plan, apply, compare, export | Existing Lua and contracts preserved. |
-| Workbench | review, scan, support_options, compare, apply, verify, parity, evidence | Existing Lua and contracts preserved. |
+| Native PoB2, calculations, scenarios, cache | worker/server.py, headless_calc.lua | 37 Python unit tests passed. A local LuaJIT run verified five real builds and the Pinnacle scenario. Live reference and AWS parity are pending. |
+| AutoConfig | inspect, plan, apply, compare, export | All five native routes returned HTTP 200 locally, including a share-code export. |
+| Workbench | review, scan, support_options, compare, apply, verify, parity, evidence | Review, verify, parity and evidence returned the native contract locally. |
 | GitHub Pages | Existing Actions upload/deploy workflow | Target Pages settings identify the expected URL. Live site and endpoint validation tracked independently. |
+
+### Local runtime measurements
+
+| Test | Client time |
+| --- | ---: |
+| First real monk calculation, fresh Python and Lua process | 6.836 s |
+| Three cached repeats | 0.004–0.005 s |
+| Four different uncached builds | 1.249–1.554 s |
+
+These measurements used local LuaJIT with the AWS worker settings. They do not measure Lambda startup, memory, or billing.
 
 ## Interpretation
 
