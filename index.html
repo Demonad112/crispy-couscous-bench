@@ -17,15 +17,16 @@
   <script defer src="js/pob2-boss-matrix.js"></script>
   <script defer src="js/pob2-timeline.js"></script>
   <script defer src="js/pob2-card-export.js"></script>
-  <script defer src="js/live-engine.js?v=b6"></script>
+  <script defer src="js/aws-endpoint.js"></script>
+  <script defer src="js/live-engine.js?v=aws1"></script>
   <script defer src="js/progression-advisor.js?v=b6"></script>
   <script defer src="js/autoconfig-ui.js?v=p1"></script>
   <script defer src="js/sample-build.js"></script>
   <script defer src="js/parity-compare.js?v=b1"></script>
-  <script defer src="js/workbench.js?v=b1"></script>
+  <script defer src="js/workbench.js?v=aws1"></script>
   <script defer src="js/levels.js?v=b5"></script>
   <script defer src="js/go-deeper.js?v=b6"></script>
-  <script defer src="js/app.js?v=b5"></script>
+  <script defer src="js/app.js?v=aws1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1087,16 +1088,16 @@
 
       <div class="wasm-status-card render-status-card">
         <div class="wasm-status-head">
-          <strong>Hosted Render LuaJIT Server (Optional Override)</strong>
+          <strong>Hosted AWS LuaJIT Server (Optional Override)</strong>
           <span id="renderModalBadge" class="tag-chip">Standby</span>
         </div>
         <p class="panel-desc" style="margin:0.35rem 0 0.75rem">
-          Routes calculations to the live native <code>LuaJIT 2.1</code> Docker worker at <code>pob2-workbench-worker.onrender.com</code>. Useful for offloading RAM on older/mobile devices or cross-checking native LuaJIT vs. WASM results. The free host sleeps after 15 min idle, so the first request after that takes about a minute.
+          Routes calculations to the native <code>LuaJIT 2.1</code> Docker worker on AWS Lambda when available. Useful for offloading RAM on older/mobile devices or cross-checking native LuaJIT vs. WASM results. The first calculation may take longer while PoB starts.
         </p>
         <div class="export-actions" style="margin-top:0">
-          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use Render LuaJIT Server</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use AWS LuaJIT Server</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnSwitchToWasmQuick" hidden>Switch Back to WASM</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnTestRenderQuick">Test Render /health</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnTestRenderQuick">Test AWS /health</button>
         </div>
       </div>
 
@@ -1109,14 +1110,14 @@
             <tr>
               <th>Aspect</th>
               <th>In-Browser WASM (Default)</th>
-              <th>Render LuaJIT Server</th>
+              <th>AWS LuaJIT Server</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Speed &amp; Wake</strong></td>
               <td>Zero server wake; &lt;1s init once cached (~4.7 MB)</td>
-              <td>~45–60s cold wake after 15 min idle; fast native JIT when warm</td>
+              <td>First request initializes PoB; later requests can reuse the native LuaJIT daemon</td>
             </tr>
             <tr>
               <td><strong>Device Load</strong></td>

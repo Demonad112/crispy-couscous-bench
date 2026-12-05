@@ -1726,12 +1726,14 @@
       if (dot) dot.classList.toggle('is-connected', mode === 'http' || wasmReady || mode === 'wasm');
 
       const renderBadge = $('renderModalBadge');
-      const isRenderActive = Boolean(cfg.endpoint && cfg.endpoint === PoB2LiveEngine.HOSTED_RENDER_ENDPOINT);
+      const hasHostedWorker = Boolean(PoB2LiveEngine.HOSTED_AWS_ENDPOINT);
+      const isRenderActive = hasHostedWorker && cfg.endpoint === PoB2LiveEngine.HOSTED_AWS_ENDPOINT;
       if (renderBadge) {
-        renderBadge.textContent = isRenderActive ? 'Active' : 'Standby';
+        renderBadge.textContent = isRenderActive ? 'Active' : hasHostedWorker ? 'Standby' : 'Unavailable';
         renderBadge.className = isRenderActive ? 'tag-chip tag-safe' : 'tag-chip';
       }
-      if ($('btnUseRenderWorker')) $('btnUseRenderWorker').disabled = isRenderActive;
+      if ($('btnUseRenderWorker')) $('btnUseRenderWorker').disabled = isRenderActive || !hasHostedWorker;
+      if ($('btnTestRenderQuick')) $('btnTestRenderQuick').disabled = !hasHostedWorker;
       if ($('btnSwitchToWasmQuick')) $('btnSwitchToWasmQuick').hidden = !isRenderActive;
       const badge = $('wasmModalBadge');
       if (badge) {
@@ -1822,7 +1824,7 @@
 
     if ($('btnUseRenderWorker')) {
       $('btnUseRenderWorker').addEventListener('click', () => {
-        const url = PoB2LiveEngine.HOSTED_RENDER_ENDPOINT;
+        const url = PoB2LiveEngine.HOSTED_AWS_ENDPOINT;
         PoB2LiveEngine.saveConfig(url, '');
         if (PoB2LiveEngine.warmUp) PoB2LiveEngine.warmUp(url);
         if ($('engineEndpointInput')) $('engineEndpointInput').value = url;
@@ -1830,7 +1832,7 @@
         refreshEngineStatusUi();
         const resEl = $('engineTestResult');
         resEl.style.color = '#8ee0b2';
-        resEl.textContent = 'Switched to Hosted Render LuaJIT Server. Note: the free host sleeps after 15 min idle; the first request after that can take about a minute (wake, then PoB starts).';
+        resEl.textContent = 'Switched to Hosted AWS LuaJIT Server. The first calculation may take longer while PoB starts.';
       });
     }
 
@@ -1850,8 +1852,8 @@
       $('btnTestRenderQuick').addEventListener('click', async () => {
         const resEl = $('engineTestResult');
         resEl.style.color = '#9c9689';
-        resEl.textContent = 'Pinging Render worker /health (about 20–30 s if it is waking from sleep)...';
-        const res = await PoB2LiveEngine.testConnection(PoB2LiveEngine.HOSTED_RENDER_ENDPOINT, '');
+        resEl.textContent = 'Checking the AWS worker /health…';
+        const res = await PoB2LiveEngine.testConnection(PoB2LiveEngine.HOSTED_AWS_ENDPOINT, '');
         if (res.ok) {
           resEl.style.color = '#8ee0b2';
           const d = res.data || {};
@@ -1860,7 +1862,7 @@
           const hits = Number.isFinite(d.cache_hits) ? ` (${d.cache_hits} hits)` : '';
           const up = Number.isFinite(d.uptime_sec) ? ` · up ${Math.floor(d.uptime_sec / 60)}m` : '';
           const wu = d.warmup && d.warmup.state ? ` · warmup ${d.warmup.state}` : '';
-          resEl.textContent = `Render LuaJIT Online: ${d.engine || 'PathOfBuilding-PoE2'} (${commits || 'ok'} · daemon ${warm}${wu} · cache ${d.cached_builds ?? 0}${hits}${up})`;
+          resEl.textContent = `AWS LuaJIT Online: ${d.engine || 'PathOfBuilding-PoE2'} (${commits || 'ok'} · daemon ${warm}${wu} · cache ${d.cached_builds ?? 0}${hits}${up})`;
         } else {
           resEl.style.color = '#f4a4a1';
           resEl.textContent = res.error;

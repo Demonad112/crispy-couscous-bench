@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim AS native
 
 ARG POB2_COMMIT=5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1
 
@@ -45,3 +45,21 @@ RUN for f in /app/*.lua; do luajit -bl "$f" > /dev/null || exit 1; done
 EXPOSE 8080
 
 CMD ["python3", "/app/server.py"]
+
+FROM native AS lambda
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:9d6b29a45b14a4a70f88d53c68b6d5bab1b22d75baca733958fee59308c509b8 /lambda-adapter /opt/extensions/lambda-adapter
+ENV AWS_LWA_PORT=8080 \
+    AWS_LWA_READINESS_CHECK_PORT=8080 \
+    AWS_LWA_READINESS_CHECK_PATH=/readyz \
+    AWS_LWA_READINESS_CHECK_HEALTHY_STATUS=200 \
+    AWS_LWA_READINESS_CHECK_TIMEOUT_SECONDS=8 \
+    POB2_LAMBDA=1 \
+    HOME=/tmp \
+    TMPDIR=/tmp \
+    ALLOWED_ORIGIN=https://demonad112.github.io \
+    WARMUP=0 \
+    BOOT_TIMEOUT=25 \
+    CALC_TIMEOUT=55 \
+    LOCK_TIMEOUT=5
+
+FROM native AS standalone

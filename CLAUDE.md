@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues for `Demonad112/POB2-workbench` (via `gh`). See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues for `Demonad112/crispy-couscous-bench` (via `gh`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

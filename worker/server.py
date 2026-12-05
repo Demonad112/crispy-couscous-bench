@@ -23,6 +23,7 @@ import json
 import os
 import re
 import select
+import shutil
 import signal
 import statistics
 import subprocess
@@ -35,6 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from workbench_request import OPERATIONS, validate as validate_workbench
 
+LAMBDA_MODE = os.environ.get("POB2_LAMBDA") == "1"
 PORT = int(os.environ.get("PORT", "8080"))
 POB2_DIR = os.environ.get("POB2_DIR", "/opt/PathOfBuilding-PoE2")
 API_TOKEN = os.environ.get("API_TOKEN", "").strip()
@@ -698,6 +700,15 @@ class WorkerHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0].rstrip("/")
+        if LAMBDA_MODE and path == "/readyz":
+            # Lambda starts Lua on the first calculation. The request waits for the
+            # daemon's boot handshake under RUNTIME_LOCK with bounded timeouts.
+            ready = bool(shutil.which("luajit") and os.path.isfile(LUA_DRIVER)
+                         and POB2_COMMIT != "unknown"
+                         and os.path.isfile(os.path.join(POB2_DIR, "src", "HeadlessWrapper.lua"))
+                         and os.access(tempfile.gettempdir(), os.W_OK))
+            self._send_json(200 if ready else 503, {"status": "ok" if ready else "unavailable"})
+            return
         if path == "/health":
             self._send_json(200, {
                 "status": "ok",
