@@ -1,0 +1,116 @@
+name: AWS worker
+
+on:
+  pull_request:
+  push:
+    branches: [aws-replica]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to ECR and update the existing private Lambda when present
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-worker-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Lambda image for x86-64
+        run: |
+          docker buildx build --platform linux/amd64 --target lambda --provenance=false \
+            --sbom=false --load --tag pob2-aws:"$GITHUB_SHA" worker/
+      - name: Run under Lambda-like filesystem restrictions
+        run: |
+          docker run -d --name aws-worker --read-only --user 65534:65534 \
+            --tmpfs /tmp:size=512m,mode=1777 --memory 2048m \
+            -p 127.0.0.1:8080:8080 pob2-aws:"$GITHUB_SHA"
+          python3 scripts/validate_aws_worker.py --url http://127.0.0.1:8080 --wait-ready --warm 3 --suite
+      - name: Verify Lua daemon startup after termination
+        run: |
+          docker exec -i aws-worker python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import signal
+
+          matches = []
+          for proc in Path('/proc').glob('[0-9]*'):
+              try:
+                  command = (proc / 'cmdline').read_bytes().split(b'\0')
+              except (FileNotFoundError, PermissionError, ProcessLookupError):
+                  continue
+              if command[:3] == [b'luajit', b'/app/headless_calc.lua', b'--daemon']:
+                  matches.append(int(proc.name))
+          assert len(matches) == 1, matches
+          os.kill(matches[0], signal.SIGKILL)
+          PY
+          python3 scripts/validate_aws_worker.py --url http://127.0.0.1:8080 --warm 0 --different-first
+      - name: Container logs
+        if: always()
+        run: docker logs aws-worker || true
+
+  publish:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/aws-replica' && vars.POB2_AWS_TEST_PUBLISH == 'true')
+    needs: container
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: us-east-2
+      ECR_REPOSITORY: pob2-workbench-aws-replica
+      FUNCTION_NAME: pob2-workbench-aws-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.POB2_AWS_DEPLOY_ROLE_ARN }}
+      - name: Verify active Free plan before using ECR or Lambda
+        run: |
+          plan="$(aws freetier get-account-plan-state --region us-east-1)"
+          jq -e '.accountPlanType == "FREE" and .accountPlanStatus == "ACTIVE"
+            and (.accountPlanRemainingCredits.amount | tonumber) > 0' <<< "$plan" >/dev/null
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Push immutable image and update by digest
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          image="$REGISTRY/$ECR_REPOSITORY"
+          if result="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+            --image-ids imageTag="$GITHUB_SHA" 2>&1)"; then
+            digest="$(jq -er '.imageDetails[0].imageDigest' <<< "$result")"
+          elif [[ "$result" == *ImageNotFoundException* ]]; then
+            docker buildx build --platform linux/amd64 --target lambda --provenance=false \
+              --sbom=false --tag "$image:$GITHUB_SHA" --push worker/
+            digest="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+              --image-ids imageTag="$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)"
+          else
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+          printf 'Published image: %s\n' "$image@$digest" >> "$GITHUB_STEP_SUMMARY"
+          if result="$(aws lambda get-function --function-name "$FUNCTION_NAME" 2>&1)"; then
+            aws lambda update-function-code --function-name "$FUNCTION_NAME" \
+              --image-uri "$image@$digest" --query 'LastUpdateStatus'
+            aws lambda wait function-active-v2 --function-name "$FUNCTION_NAME"
+            aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
+            python3 scripts/validate_aws_worker.py --function "$FUNCTION_NAME" --region "$AWS_REGION" --warm 3
+          elif [[ "$result" == *ResourceNotFoundException* ]]; then
+            printf 'First deployment requires aws/function.yml with ImageDigest=%s.\n' "$digest" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi

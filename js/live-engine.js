@@ -10,8 +10,8 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'pob2_studio_live_engine_v1';
-  const HOSTED_RENDER_ENDPOINT = 'https://pob2-workbench-worker.onrender.com';
+  const STORAGE_KEY = 'pob2_studio_aws_live_engine_v1';
+  const HOSTED_AWS_ENDPOINT = global.POB2_HOSTED_AWS_ENDPOINT || '';
   const WORKER_SCRIPT = 'js/pob2-wasm-worker.js?v=p1';
   // A POST must outlive the worker's own worst case (queue on the engine lock + daemon boot + calculation), or the
   // browser gives up on a job the worker still finishes, and the retry queues behind it. The worker advertises those
@@ -205,7 +205,7 @@
       return await fetch(url, { ...init, signal: controller.signal });
     } catch (err) {
       if (timedOut) {
-        throw new Error(`Worker request timed out after ${Math.round(timeoutMs / 1000)}s (Render may still be waking from sleep). Retry in a few seconds.`);
+        throw new Error(`Worker request timed out after ${Math.round(timeoutMs / 1000)}s. Retry in a few seconds.`);
       }
       throw err;
     } finally {
@@ -225,12 +225,12 @@
     return serverTimeouts.get(ep) || HTTP_TIMEOUT_MS;
   }
 
-  // GET /health to wake the worker (Render free sleeps after 15 min idle) and learn its state. Resolves with
+  // GET /health to learn the worker state. Resolves with
   // { ok, status, health } and never rejects. A successful answer is reused for WARMUP_TTL_MS, or for
   // options.maxAgeMs when the caller needs fresher daemon state; a failed one is not cached.
   function warmUp(endpointOverride, options = {}) {
     const cfg = getConfig();
-    const ep = endpointOverride !== undefined ? String(endpointOverride).trim().replace(/\/+$/, '') : (cfg.endpoint || HOSTED_RENDER_ENDPOINT);
+    const ep = endpointOverride !== undefined ? String(endpointOverride).trim().replace(/\/+$/, '') : (cfg.endpoint || HOSTED_AWS_ENDPOINT);
     if (!ep) return Promise.resolve({ ok: true, skipped: true, health: null });
     const now = Date.now();
     const maxAge = Number.isFinite(options.maxAgeMs) ? options.maxAgeMs : WARMUP_TTL_MS;
@@ -371,7 +371,7 @@
   }
 
   // Go deeper (outline §4/§5): Quick is always the in-browser WASM engine; In-depth is the native Lua worker under
-  // a Scenario. The client gives a cold Render start about 90 s, as outline §5 recommends, then reports a timeout.
+  // a Scenario. The client gives the calculation about 90 s, then reports a timeout.
   const GO_DEEPER_TIMEOUT_MS = 90 * 1000;
 
   function runWasmCalc(xmlText, options = {}) {
@@ -380,7 +380,7 @@
 
   // One Go deeper request to the native Lua worker: caller's signal, a ~90 s budget, JSON in and out.
   async function runDeepRequest(path, body, options = {}) {
-    const ep = getAutoConfigEndpoint();
+    const ep = requireNativeEndpoint(getAutoConfigEndpoint());
     const cfg = getConfig();
     const res = await fetchWithTimeout(`${ep}${path}`, {
       method: 'POST',
@@ -408,7 +408,7 @@
 
   async function runWorkbench(xml, request, signal) {
     const config = getConfig();
-    const endpoint = config.endpoint || HOSTED_RENDER_ENDPOINT;
+    const endpoint = requireNativeEndpoint(config.endpoint || HOSTED_AWS_ENDPOINT);
     let response;
     try {
       response = await fetchWithTimeout(`${endpoint}/api/workbench`, {
@@ -466,14 +466,19 @@
   }
 
 
+  function requireNativeEndpoint(endpoint) {
+    if (!endpoint) throw new Error('The hosted AWS worker is unavailable. Connect a native worker in Live Engine settings.');
+    return endpoint;
+  }
+
   function getAutoConfigEndpoint() {
     const cfg = getConfig();
-    return cfg.endpoint || HOSTED_RENDER_ENDPOINT;
+    return cfg.endpoint || HOSTED_AWS_ENDPOINT;
   }
 
   async function postAutoConfig(path, body) {
     const cfg = getConfig();
-    const ep = getAutoConfigEndpoint();
+    const ep = requireNativeEndpoint(getAutoConfigEndpoint());
     const res = await fetchWithTimeout(`${ep}${path}`, {
       method: 'POST',
       headers: buildHeaders(tokenFor(ep, cfg)),
@@ -534,7 +539,7 @@
 
   global.PoB2LiveEngine = {
     STORAGE_KEY,
-    HOSTED_RENDER_ENDPOINT,
+    HOSTED_AWS_ENDPOINT,
     getConfig,
     saveConfig,
     getMode,

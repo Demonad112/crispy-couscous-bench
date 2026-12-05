@@ -2,7 +2,7 @@
 
 A **Path of Building 2 (PoB2)** Build Codex with local import and inspection, a browser WebAssembly engine, and a native LuaJIT worker for combat profiles and swap comparisons.
 
-**Live Site:** `https://demonad112.github.io/POB2-workbench/`
+**Live Site:** `https://demonad112.github.io/crispy-couscous-bench/`
 
 ## Features
 
@@ -22,7 +22,7 @@ A **Path of Building 2 (PoB2)** Build Codex with local import and inspection, a 
 ## Full DPS, combat profiles, and swap comparisons
 
 1. Import a PoB2 share code or XML. **As Imported** shows the saved values and Full DPS contributions. The original build is retained for the session.
-2. Choose **Calculate with Lua**. This sends decoded build XML to the configured native worker or the hosted Render worker. **Full DPS & Config** shows the Lua baseline, Mapping and Sustained Boss, and the reason and measured effect for each reviewed setting. Borderline conditions start off. Changes to a profile or Full DPS selection require recalculation.
+2. Choose **Calculate with Lua**. This sends decoded build XML to the configured native worker or the hosted AWS worker when enabled. **Full DPS & Config** shows the Lua baseline, Mapping and Sustained Boss, and the reason and measured effect for each reviewed setting. Borderline conditions start off. Changes to a profile or Full DPS selection require recalculation.
 3. In **Skills & Optimizer**, pick a group and a support to replace. In **Gear Workbench**, pick a slot and paste item tooltips separated by a line containing `===`. You can include a hypothetical top-roll target for a suitable rare. Compare both profiles side by side and rank by Full DPS, a defensive metric, Mana cost, or unreserved Spirit.
 4. Apply a candidate to the working build, undo it, or use **Save Snapshot** to copy the current PoB2 code or download text, native XML, or Markdown. Fresh snapshots carry the native saved stats. If settings changed since the last run, PoB recalculates those stats on import.
 
@@ -64,7 +64,7 @@ Automatic deployment is configured in `.github/workflows/pages.yml` on every pus
 
 1. Push commits to `main`.
 2. In GitHub, open **Settings -> Pages** and ensure **Source** is set to **GitHub Actions**.
-3. The live static app publishes to `https://demonad112.github.io/POB2-workbench/`.
+3. The live static app publishes to `https://demonad112.github.io/crispy-couscous-bench/`.
 
 ## Self-hosting the native LuaJIT worker (`worker/`)
 

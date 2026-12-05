@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private PoB2 Workbench Lambda and authenticated Function URL
+Parameters:
+  ImageDigest:
+    Type: String
+    AllowedPattern: 'sha256:[0-9a-f]{64}'
+  ReservedConcurrency:
+    Type: String
+    Default: unreserved
+    AllowedValues: [unreserved, '1']
+Conditions:
+  ReserveOne: !Equals [!Ref ReservedConcurrency, '1']
+Resources:
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/pob2-workbench-aws-test
+      RetentionInDays: 7
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: write-worker-log-streams
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt WorkerLogs.Arn
+  Worker:
+    Type: AWS::Lambda::Function
+    DependsOn: WorkerLogs
+    Properties:
+      FunctionName: pob2-workbench-aws-test
+      PackageType: Image
+      Code:
+        ImageUri: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/pob2-workbench-aws-replica@${ImageDigest}
+      Role: !GetAtt WorkerRole.Arn
+      Architectures: [x86_64]
+      MemorySize: 2048
+      Timeout: 90
+      EphemeralStorage:
+        Size: 512
+      ReservedConcurrentExecutions: !If [ReserveOne, 1, !Ref 'AWS::NoValue']
+      Tags:
+        - {Key: Repository, Value: crispy-couscous-bench}
+        - {Key: Project, Value: POB2-Workbench-AWS}
+        - {Key: Environment, Value: test}
+  WorkerUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      AuthType: AWS_IAM
+      InvokeMode: BUFFERED
+      TargetFunctionArn: !GetAtt Worker.Arn
+Outputs:
+  WorkerUrl:
+    Value: !GetAtt WorkerUrl.FunctionUrl

@@ -438,8 +438,8 @@
     job = controller;
     state.error = '';
     const wakeTimer = setTimeout(() => {
-      if (state === target && job === controller && state.message && !state.message.includes('Render')) {
-        state.message += ' (Worker may be waking from Render sleep — first run can take ~45s)';
+      if (state === target && job === controller && state.message && !state.message.includes('initializing')) {
+        state.message += ' (The native worker may still be initializing)';
         renderStatus();
       }
     }, 8000);
