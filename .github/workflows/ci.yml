@@ -68,6 +68,8 @@ jobs:
         run: docker run --rm -e CALC_TIMEOUT=300 -v "$PWD":/repo:ro -w /repo/worker pob2-live-worker python3 -m unittest -v test_autoconfig
       - name: Workbench integration checks (5b1fd93 baselines, soft checks)
         run: python3 worker/test_workbench.py --endpoint http://127.0.0.1:8080
+      - name: Hybrid advisor fixtures, export and benchmarks
+        run: python3 scripts/validate_hybrid_advisor.py --url http://127.0.0.1:8080 --all-fixtures
       - name: Container logs
         if: always()
         run: docker logs worker || true

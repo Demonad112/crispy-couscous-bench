@@ -12,7 +12,7 @@
 
   const STORAGE_KEY = 'pob2_studio_aws_live_engine_v1';
   const HOSTED_AWS_ENDPOINT = global.POB2_HOSTED_AWS_ENDPOINT || '';
-  const WORKER_SCRIPT = 'js/pob2-wasm-worker.js?v=p1';
+  const WORKER_SCRIPT = 'js/pob2-wasm-worker.js?v=advisor1';
   // A POST must outlive the worker's own worst case (queue on the engine lock + daemon boot + calculation), or the
   // browser gives up on a job the worker still finishes, and the retry queues behind it. The worker advertises those
   // limits in /health "timeouts" (seconds); until it has answered, assume its defaults (60 + 45 + 90).
@@ -560,6 +560,7 @@
     runDeepRequest,
     GO_DEEPER_TIMEOUT_MS,
     runWorkbench,
+    runAdvisor: (xml, request, signal) => runWasmWorkerTask({ type: 'advisor', xml, request }, { signal }),
     runStatWeights,
     runPassiveTopNodes,
     runSupportRanker,

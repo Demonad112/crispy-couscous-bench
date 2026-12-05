@@ -70,7 +70,7 @@ before(async () => {
   const harness = `${baseUrl}/tests/e2e/harness.html`;
   await waitForServer(harness);
   browser = await chromium.launch();
-  page = await browser.newPage();
+  page = await (await browser.newContext()).newPage();
   page.setDefaultTimeout(CALC_TIMEOUT_MS);
   page.on('pageerror', (err) => console.error('pageerror:', err));
   await page.goto(harness);
@@ -553,6 +553,61 @@ test('Ranking check explains Lua vs WASM top picks, and the AutoConfig plan runs
     assert.match(plan.line, /^Lua checked \d+ combat settings for 5 situations\./, JSON.stringify(plan));
     assert.equal(plan.rows, 5);
     assert.equal(plan.label, 'Lua · 5b1fd93');
+  } finally {
+    await app.close();
+  }
+});
+
+test('hybrid advisor opens on import and keeps both profiles visible on a narrow screen', { timeout: CALC_TIMEOUT_MS }, async () => {
+  const fs = require('node:fs');
+  const zlib = require('node:zlib');
+  const code = fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/corpus/monk-configured.code.txt'), 'utf8').trim();
+  const xml = zlib.inflateSync(Buffer.from(code, 'base64url')).toString();
+  const app = page;
+  await app.setViewportSize({ width: 1240, height: 900 });
+  app.setDefaultTimeout(CALC_TIMEOUT_MS);
+  await app.route((url) => url.origin !== baseUrl && url.origin !== NATIVE_URL, (route) => route.abort());
+  const native = process.env.POB2_LOCAL_NATIVE;
+  if (native) {
+    await app.route('**/js/aws-endpoint.js', (route) => route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.POB2_HOSTED_AWS_ENDPOINT = ${JSON.stringify(NATIVE_URL)};`,
+    }));
+    await app.route(`${NATIVE_URL}/**`, async (route) => {
+      const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization' };
+      const request = route.request();
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      const upstream = await fetch(native + new URL(request.url()).pathname, {
+        method: request.method(), headers: { 'Content-Type': 'application/json' }, body: request.postData() || undefined,
+      });
+      return route.fulfill({ status: upstream.status, headers, contentType: 'application/json', body: await upstream.text() });
+    });
+  }
+  try {
+    await app.goto(`${baseUrl}/index.html`);
+    await app.evaluate((xmlText) => { document.getElementById('codeInput').value = xmlText; }, xml);
+    await app.locator('#btnDecode').evaluate((button) => button.click());
+    const panel = app.locator('#hybridAdvisor');
+    await panel.getByText('Browser calculation', { exact: true }).waitFor();
+    assert.equal(await panel.locator('#hybridContent > .hybrid-grid > article').count(), 3);
+    await panel.locator('#hybridGoal').selectOption('defence');
+    assert.match(await panel.locator('#hybridContent > .hybrid-grid > article').first().textContent(), /Dire Span/);
+    await panel.locator('#hybridGoal').selectOption('boss');
+    await panel.getByText('Boss skill rotation and survivability', { exact: true }).evaluate((summary) => summary.click());
+    assert.match(await panel.locator('[data-hybrid-section="rotation"]').innerText(), /Quarterstaff Strike[\s\S]*Storm Wave[\s\S]*Tempest Bell/);
+    await app.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 2), 'advisor overflows the mobile viewport');
+    assert.ok(await panel.getByRole('columnheader', { name: 'Damage' }).first().isVisible());
+    const button = panel.getByRole('button', { name: 'Deep Analysis' });
+    await button.evaluate((control) => control.click());
+    if (native) {
+      await panel.getByText('Deep calculation', { exact: true }).waitFor();
+      await panel.getByText('Compatible upgrades tested together', { exact: true }).waitFor();
+      await panel.getByRole('button', { name: 'Export pair XML' }).waitFor();
+    } else {
+      await panel.getByText(/Connect a native worker/).waitFor();
+      await panel.getByText('Browser calculation', { exact: true }).waitFor();
+    }
   } finally {
     await app.close();
   }

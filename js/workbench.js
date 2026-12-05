@@ -788,11 +788,13 @@
       renderScan();
     } else if (data.wbScope) {
       state.scope[data.wbScope] = control.checked;
+      global.PoB2HybridAdvisor?.load(state.xml, advisorConfig());
       invalidate();
       [...$('wbScope').querySelectorAll('input')].find((input) => input.dataset.wbScope === data.wbScope)?.focus();
     } else if (data.wbCondition) {
       const value = control.value === 'true' ? true : control.value === 'false' ? false : control.value;
       (state.manual[data.wbProfile] ||= {})[data.wbCondition] = value;
+      global.PoB2HybridAdvisor?.load(state.xml, advisorConfig());
       invalidate();
       renderReview();
       [...$('wbReview').querySelectorAll('select')].find((select) => select.dataset.wbCondition === data.wbCondition &&
@@ -833,6 +835,7 @@
     else if (button.dataset.wbApply) run((signal) => applyRow(button.dataset.wbApply, Number(button.dataset.wbIndex), signal));
     else if (button.dataset.wbReset) {
       delete state.manual[button.dataset.wbProfile][button.dataset.wbReset];
+      global.PoB2HybridAdvisor?.load(state.xml, advisorConfig());
       invalidate();
       renderReview();
     }
@@ -841,5 +844,9 @@
     const format = event.target.closest('button')?.dataset.wbSave;
     if (format) save(format);
   });
-  global.PoB2Workbench = { load };
+  function advisorConfig() {
+    return { profiles: state?.manual || {}, scope: state?.scope || {} };
+  }
+
+  global.PoB2Workbench = { load, advisorConfig };
 })(window);

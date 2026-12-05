@@ -1519,6 +1519,44 @@ async function runSuggestUpgrade(msg) {
   return data;
 }
 
+let advisorInstalled = false;
+
+async function runAdvisor(msg) {
+  await ensureInitialized();
+  if (!advisorInstalled) {
+    const response = await fetch(resolveUrl('../worker/workbench.lua?v=advisor1'));
+    if (!response.ok) throw new Error('The browser upgrade advisor could not load its calculation module.');
+    wasmModule.FS.writeFile('/pob2/workbench.lua', await response.text());
+    execLuaJson(`
+      -- The bundled dkjson 2.5 calls table.sort from a function with no globals.
+      local f = assert(io.open("/pob2/runtime/lua/dkjson.lua", "r"))
+      local source = f:read("*a"):gsub("local _ENV = nil", "local table = table; local _ENV = nil", 1)
+      f:close()
+      package.loaded.dkjson = assert(load(source, "@/pob2/runtime/lua/dkjson.lua"))()
+      advisorWorkbench = dofile("/pob2/workbench.lua")
+      return "true"
+    `);
+    advisorInstalled = true;
+  }
+  lastLoadedXmlHash = null;
+  wasmModule.FS.writeFile('/pob2/advisor.json', JSON.stringify({ ...msg.request, browser_preview: true, xml: msg.xml }));
+  const data = execLuaJson(`
+    local f = assert(io.open("/pob2/advisor.json", "r"))
+    local raw = f:read("*a")
+    f:close()
+    local req = assert(require("dkjson").decode(raw))
+    return advisorWorkbench.encode(advisorWorkbench.run(req))
+  `);
+  data.engine = 'pob2-wasm-lua52';
+  data.pob_commit = bundleManifest?.pob2CommitFull || '';
+  data.contract_version = 1;
+  if (globalThis.crypto?.subtle) {
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg.xml));
+    data.build_id = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  return data;
+}
+
 if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
   self.onmessage = async (event) => {
     const msg = event.data || {};
@@ -1530,6 +1568,8 @@ if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
       } else if (msg.type === 'calc') {
         const data = await runCalc(msg);
         self.postMessage({ id, type: 'result', data, calcMs: data.calc_ms });
+      } else if (msg.type === 'advisor') {
+        self.postMessage({ id, type: 'result', data: await runAdvisor(msg) });
       } else if (msg.type === 'parity') {
         self.postMessage({ id, type: 'result', data: await runParity(msg) });
       } else if (msg.type === 'stat_weights') {

@@ -2,7 +2,7 @@
 
 import re
 
-OPERATIONS = ("review", "scan", "support_options", "compare", "apply", "verify", "parity", "evidence")
+OPERATIONS = ("review", "scan", "support_options", "compare", "apply", "verify", "parity", "evidence", "advisor", "advisor_export")
 PROFILES = ("mapping", "boss")
 BOOLEAN_OPTIONS = {
     "conditionCritRecently", "conditionKilledRecently", "conditionEnemyOnProfaneGround",
@@ -68,6 +68,39 @@ def validate(payload):
         index(payload.get("position"), "support position")
     elif operation == "apply":
         edit(payload.get("edit"))
+    elif operation in ("advisor", "advisor_export"):
+        require("browser_preview" not in payload, "This runtime always calculates the native profile.")
+        profiles = payload.get("profiles", {})
+        require(isinstance(profiles, dict) and all(k in PROFILES for k in profiles), "Unknown profile.")
+        for values in profiles.values():
+            overlay(values)
+        candidates = payload.get("candidates", [])
+        require(isinstance(candidates, list) and len(candidates) <= 12, "Submit up to 12 advisor edits.")
+        for candidate in candidates:
+            require(isinstance(candidate, dict), "Expected an advisor edit.")
+            if candidate.get("kind") == "active":
+                index(candidate.get("group"), "skill group")
+                index(candidate.get("position"), "active gem position")
+                require(isinstance(candidate.get("id"), str) and len(candidate["id"]) <= 256, "Invalid active gem ID.")
+            else:
+                edit(candidate)
+        if operation == "advisor_export":
+            require(1 <= len(candidates) <= 2, "Export one upgrade or a compatible pair.")
+            require(payload.get("profile", "boss") in PROFILES, "Unknown export profile.")
+        else:
+            pairs = payload.get("pairs", [])
+            require(isinstance(pairs, list) and len(pairs) <= 3, "Submit up to three pairs.")
+            for pair in pairs:
+                require(isinstance(pair, list) and len(pair) == 2 and
+                        all(type(i) is int and 1 <= i <= len(candidates) for i in pair) and
+                        pair[0] != pair[1], "A pair requires two distinct candidate indices.")
+            require(("group" in payload) == ("position" in payload), "Choose a skill group and socket together.")
+            if "group" in payload:
+                index(payload["group"], "skill group")
+                index(payload.get("position"), "support position")
+            require(type(payload.get("limit", 24)) is int and 1 <= payload.get("limit", 24) <= 40,
+                    "Advisor candidate limit must be between 1 and 40.")
+            require("candidates" not in payload or bool(candidates), "Submit at least one candidate to verify.")
     elif operation == "compare":
         profiles, candidates = payload.get("profiles"), payload.get("candidates")
         require(isinstance(profiles, dict) and set(profiles) == set(PROFILES), "Both profiles are required.")
