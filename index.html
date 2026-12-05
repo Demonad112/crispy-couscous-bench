@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoB2 Build Studio — Path of Building 2 Codex &amp; Diff Workbench</title>
+  <meta name="description" content="Upload or paste Path of Building 2 (PoB2) share codes directly in your browser. Inspect full stats, compare builds side-by-side with radar profiles and gem/gear diffs, and share builds via URL hash." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=b6" />
+  <script defer src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script defer src="js/pob2-decoder.js?v=p1"></script>
+  <script defer src="js/pob2-optimizer.js"></script>
+  <script defer src="js/pob2-diff.js"></script>
+  <script defer src="js/pob2-boss-matrix.js"></script>
+  <script defer src="js/pob2-timeline.js"></script>
+  <script defer src="js/pob2-card-export.js"></script>
+  <script defer src="js/live-engine.js?v=b6"></script>
+  <script defer src="js/progression-advisor.js?v=b6"></script>
+  <script defer src="js/autoconfig-ui.js?v=p1"></script>
+  <script defer src="js/sample-build.js"></script>
+  <script defer src="js/parity-compare.js?v=b1"></script>
+  <script defer src="js/workbench.js?v=b1"></script>
+  <script defer src="js/levels.js?v=b5"></script>
+  <script defer src="js/go-deeper.js?v=b6"></script>
+  <script defer src="js/app.js?v=b5"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-sigil" aria-hidden="true">◆</span>
+        <div class="brand-text">
+          <span class="brand-title">PoB2 Build Studio</span>
+          <span class="brand-sub">Path of Building 2 Codex &amp; Diff</span>
+        </div>
+      </div>
+
+      <nav class="studio-nav" aria-label="Studio mode">
+        <button type="button" class="studio-nav-btn is-active" id="navModeSingle" data-studio-view="single">Build Codex</button>
+        <button type="button" class="studio-nav-btn" id="navModeCompare" data-studio-view="compare">Compare (VS)</button>
+        <button type="button" class="studio-nav-btn" id="btnOpenEngineSettings" title="In-Browser PoB2 WASM Engine & Advanced Worker Settings">Live Engine <span id="engineStatusDot" class="engine-dot"></span></button>
+      </nav>
+
+      <div class="topbar-controls" id="codexHeaderControls" hidden>
+        <div class="mode-switch" role="group" aria-label="Optimization mode">
+          <button type="button" class="mode-btn is-active" data-mode="mapping">Mapping</button>
+          <button type="button" class="mode-btn" data-mode="bossing">Bossing</button>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnShareLinkTop">Copy Link</button>
+        <button type="button" class="btn btn-secondary" id="btnCardPngTop">PNG Card</button>
+        <button type="button" class="btn btn-secondary" id="btnDownloadMd">Export MD</button>
+        <button type="button" class="btn btn-ghost" id="btnNewBuild">Load Another</button>
+      </div>
+
+      <div class="topbar-controls" id="landingHeaderControls">
+        <button type="button" class="btn btn-secondary" id="btnLoadSampleTop">Sample Build</button>
+        <button type="button" class="btn btn-primary" id="btnLoadSampleCompareTop">Sample A vs. B Diff</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- UPLOAD / LANDING VIEW -->
+    <section id="uploadView" class="upload-view" aria-label="Upload or paste PoB2 code">
+      <div class="hero-block">
+        <h1>Inspect, audit, and compare Path of Building 2 builds in your browser</h1>
+        <p class="hero-lead">
+          Drop an exported <code>.txt</code> or <code>.xml</code> file, or paste a PoB2 share code, <code>pobb.in</code> URL, or Studio link below. Everything decompresses locally — no server upload required.
+        </p>
+      </div>
+
+      <div class="upload-grid">
+        <div class="forge-panel forge-chamfer upload-panel">
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop PoB2 file here or click to browse">
+            <input type="file" id="fileInput" accept=".txt,.xml,.pob,text/plain,application/xml" hidden />
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="drop-title">Drop a PoB2 <code>.txt</code> or <code>.xml</code> export here</p>
+            <p class="drop-hint">Or click to choose a file from your device</p>
+          </div>
+
+          <div class="divider-or"><span>or paste share code, XML, or pobb.in link</span></div>
+
+          <label for="codeInput" class="sr-only">PoB2 Share Code, pobb.in URL, or XML</label>
+          <textarea
+            id="codeInput"
+            class="code-textarea"
+            rows="5"
+            spellcheck="false"
+            placeholder="Paste your Path of Building 2 share code (eNrt...), raw XML, or pobb.in URL here..."
+          ></textarea>
+
+          <div id="uploadError" class="error-banner" role="alert" hidden></div>
+
+          <div class="upload-actions">
+            <button type="button" class="btn btn-primary" id="btnDecode">Decode &amp; Inspect Build</button>
+            <button type="button" class="btn btn-secondary" id="btnLoadSample">Load Sample Invoker Monk</button>
+            <button type="button" class="btn btn-ghost" id="btnOpenCompareFromLanding">Compare Two Builds (VS)</button>
+          </div>
+        </div>
+
+        <aside class="forge-panel forge-chamfer capabilities-panel">
+          <h2>Build Studio capabilities</h2>
+          <ul class="cap-list">
+            <li>
+              <strong>Side-by-Side Build Diff (VS)</strong>
+              <span>Compare any two PoB2 exports with emerald/ember delta bars, 6-axis radar charts, segmented resistance gauges, and automated gem &amp; gear diffs.</span>
+            </li>
+            <li>
+              <strong>URL Hash Sharing &amp; Link Import</strong>
+              <span>Share single builds (<code>#build=</code>) or comparisons (<code>#compare=</code>) in one click, or paste <code>pobb.in</code> / raw XML directly.</span>
+            </li>
+            <li>
+              <strong>Mapping vs. Bossing Support Engine</strong>
+              <span>Separates clear links from single-target swaps and enforces sustained-vs-finisher rules — keeping Culmination and Rageforged off spammed skills.</span>
+            </li>
+            <li>
+              <strong>Survivability &amp; Gear Affix Audits</strong>
+              <span>Flags uncapped resists, tight OverCap (&lt;15%), low Chaos Res, attribute shortfalls, free Spirit, and dead rare affixes.</span>
+            </li>
+          </ul>
+
+          <div id="recentBuildsBox" class="recent-box" hidden>
+            <h3>Recent builds in this browser</h3>
+            <div id="recentBuildsList" class="recent-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BUILD CODEX DASHBOARD VIEW -->
+    <section id="codexView" class="codex-view" hidden>
+      <div id="warningContainer" class="warning-stack" hidden></div>
+
+      <!-- Character Banner + Hero KPIs -->
+      <div class="forge-panel forge-chamfer character-banner">
+        <div class="char-header-flex">
+          <div class="char-crest-frame" id="charCrest"></div>
+          <div class="char-identity">
+            <div class="char-title-row">
+              <h1 id="charTitle">Level —</h1>
+              <span id="charVersionBadge" class="tag-chip"></span>
+              <span id="modeBadge" class="tag-chip tag-mode">Mapping Mode</span>
+            </div>
+            <div class="char-meta-row" id="charMetaRow"></div>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="kpiStrip"></div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="codex-tabs" role="tablist" aria-label="Build Codex sections">
+        <button type="button" role="tab" class="tab-btn is-active" data-tab="overview" aria-selected="true">Overview &amp; Defences</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="workbench" aria-selected="false">Full DPS &amp; Config</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="advisor" aria-selected="false">Progression Advisor</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="autoconfig" aria-selected="false">AutoConfig Intelligence</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="boss" aria-selected="false">Boss Readiness</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="skills" aria-selected="false">Skills &amp; Optimizer</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="gear" aria-selected="false">Gear Workbench</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="tree" aria-selected="false">Tree, Config &amp; Notes</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="timeline" aria-selected="false">Progression Timeline</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="export" aria-selected="false">Export &amp; Share</button>
+      </nav>
+
+      <section class="wb-toolbar" aria-label="Working build">
+        <label for="wbScenario">Combat profile</label>
+        <select id="wbScenario">
+          <option value="imported">As Imported</option>
+          <option value="mapping" disabled>Mapping</option>
+          <option value="boss" disabled>Sustained Boss</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" id="wbCalculate">Calculate with Lua</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="wbSave">Save Snapshot</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="wbUndo" hidden>Undo swap</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="wbCancel" hidden>Stop waiting</button>
+        <p id="wbStatus" class="wb-status" role="status"></p>
+        <p id="wbError" class="wb-error" role="alert" hidden></p>
+      </section>
+
+      <div class="tab-panel" id="tab-workbench" role="tabpanel" hidden>
+        <section class="panel wb-panel" aria-labelledby="wbDpsHeading">
+          <h2 id="wbDpsHeading">Full DPS</h2>
+          <p class="panel-desc">PoB adds the selected contributions as a theoretical total. Check whether skills can overlap in play.</p>
+          <div id="wbDps"></div>
+          <div id="wbScope"></div>
+          <div class="wb-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="wbScan" disabled>Analyze all skills</button>
+          </div>
+          <div id="wbSkillRows"></div>
+        </section>
+        <section class="panel wb-panel" aria-labelledby="wbParityHeading">
+          <h2 id="wbParityHeading">Evidence &amp; Parity</h2>
+          <p class="panel-desc">Compare saved stats with browser and native calculations of the same build and Full DPS selection. Native checks send build XML to the configured worker.</p>
+          <div class="wb-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="wbParity">Compare engines</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="wbEvidence">Trace combat conditions</button>
+          </div>
+          <div id="wbParityResults" aria-live="polite"></div>
+          <div id="wbSwapTrace" aria-live="polite"></div>
+        </section>
+        <section class="panel wb-panel" aria-labelledby="wbReviewHeading">
+          <h2 id="wbReviewHeading">Configuration Review</h2>
+          <div id="wbReview"></div>
+        </section>
+      </div>
+
+      <!-- TAB 1: OVERVIEW & DEFENCES -->
+      <div class="tab-panel is-active" id="tab-overview" role="tabpanel">
+        <div class="advisor-quick-strip" aria-label="1-Click Progression Advisor shortcuts">
+          <div class="advisor-quick-head">
+            <span class="advisor-quick-title">1-Click Progression Advisor <span class="tag-chip tag-safe">Live WASM</span></span>
+            <span class="panel-note">Instant client-side PoB2 Lua diagnostics — zero server required</span>
+          </div>
+          <div class="advisor-quick-grid">
+            <button type="button" class="advisor-quick-btn" data-advisor-tool="weights">
+              <strong>Why did my damage hit a wall?</strong>
+              <span>Stat Weights &amp; Bottleneck Finder</span>
+            </button>
+            <button type="button" class="advisor-quick-btn" data-advisor-tool="passives">
+              <strong>Where should my next 5 points go?</strong>
+              <span>Top-5 Passive Nodes &amp; Refund Candidates</span>
+            </button>
+            <button type="button" class="advisor-quick-btn" data-advisor-tool="supports">
+              <strong>Best support gem swaps</strong>
+              <span>Live Support Auto-Ranker + Mana Check</span>
+            </button>
+            <button type="button" class="advisor-quick-btn" data-advisor-tool="items">
+              <strong>Test or suggest an item upgrade</strong>
+              <span>Ctrl+C Item Tester + Smart Suggester</span>
+            </button>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Survivability &amp; Bottleneck Diagnostics</h2>
+              <span id="alertCountBadge" class="tag-chip"></span>
+            </div>
+            <div id="diagnosticsList" class="diag-list"></div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Resistances &amp; OverCap</h2>
+              <span class="panel-note">Target: 75% cap (+15% OverCap buffer)</span>
+            </div>
+            <div id="resGauges" class="res-gauges"></div>
+
+            <div class="sub-head">
+              <h3>Max Hit Taken</h3>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="maxHitChart" aria-label="Max Hit Taken by damage type"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Main Skill Damage Pipeline</h2>
+              <span id="mainSkillNameBadge" class="tag-chip"></span>
+            </div>
+            <div id="damagePipeline" class="pipeline-grid"></div>
+            <div id="fullDpsBreakdownWrap" class="sub-section" hidden>
+              <h3>Full DPS Breakdown</h3>
+              <div class="table-scroll">
+                <table class="data-table" id="fullDpsTable">
+                  <thead>
+                    <tr>
+                      <th>Skill</th>
+                      <th>Source / Part</th>
+                      <th class="num">DPS</th>
+                      <th class="num">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Pools, Avoidance &amp; Recovery</h2>
+            </div>
+            <div id="defenceMetrics" class="metrics-grid"></div>
+            <div class="sub-section">
+              <h3>Attributes, Charges &amp; Active Buffs</h3>
+              <div id="attrBuffsGrid" class="attr-buffs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1A: PROGRESSION ADVISOR (4 LIVE WASM DIAGNOSTIC TOOLS) -->
+      <div class="tab-panel" id="tab-advisor" role="tabpanel" hidden>
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Endgame Progression Advisor</h2>
+            <span class="tag-chip tag-safe">100% Client-Side PoB2 WASM</span>
+          </div>
+          <p class="panel-note" style="margin-top:0;">
+            Pick any question below. The in-browser PoB2 Lua engine auto-boots on first click (~4.7 MB, cached locally) and computes exact live numbers for your active build.
+          </p>
+
+          <div class="advisor-selector-grid" role="group" aria-label="Progression Advisor tools">
+            <button type="button" class="advisor-tool-card is-active" data-advisor-tool="weights" aria-pressed="true">
+              <span class="advisor-card-kicker">Tool 1 · Bottleneck Finder</span>
+              <strong>Why did my damage hit a wall?</strong>
+              <small>Rank 11 offensive &amp; defensive stat scalers by % DPS &amp; % EHP</small>
+            </button>
+            <button type="button" class="advisor-tool-card" data-advisor-tool="passives" aria-pressed="false">
+              <span class="advisor-card-kicker">Tool 2 · Passive Roadmap</span>
+              <strong>Where should my next 5 points go?</strong>
+              <small>Top-5 DPS/pt &amp; EHP/pt nodes + weakest leaf refunds</small>
+            </button>
+            <button type="button" class="advisor-tool-card" data-advisor-tool="supports" aria-pressed="false">
+              <span class="advisor-card-kicker">Tool 3 · Support Auto-Ranker</span>
+              <strong>Best support gem swaps</strong>
+              <small>Simulate every compatible support gem + Mana &amp; Burst flags</small>
+            </button>
+            <button type="button" class="advisor-tool-card" data-advisor-tool="items" aria-pressed="false">
+              <span class="advisor-card-kicker">Tool 4 · Gear Upgrade Lab</span>
+              <strong>Test or suggest an item upgrade</strong>
+              <small>Paste PoE2 Ctrl+C items or prove a suggested rare upgrade</small>
+            </button>
+          </div>
+
+          <div id="advisorProgressWrap" class="wasm-progress-wrap" hidden aria-live="polite">
+            <div class="wasm-progress-meta">
+              <span id="advisorProgressMsg">Initializing PoB2 WASM Engine…</span>
+              <span id="advisorProgressPct" class="wasm-progress-pct">0%</span>
+            </div>
+            <div class="wasm-progress-track">
+              <div id="advisorProgressFill" class="wasm-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="advisorError" class="error-banner" role="alert" hidden></div>
+
+          <!-- Tool 1: Stat Weights -->
+          <div id="advisor-panel-weights" class="advisor-subpanel">
+            <div class="advisor-action-bar">
+              <div>
+                <h3>Stat Weight &amp; Bottleneck Finder</h3>
+                <span class="panel-note">Probes standardized unit modifiers against your main skill &amp; defence pools.</span>
+              </div>
+              <div class="advisor-inline-controls">
+                <label class="toggle-label" title="Sets Enemy to Pinnacle Boss and strips on-kill triggers for true boss scaling">
+                  <input type="checkbox" id="toggleAdvisorPinnacle" />
+                  <span>Calibrate vs. Pinnacle Boss</span>
+                </label>
+                <button type="button" class="btn btn-primary advisor-run-btn" id="btnRunStatWeights">Run Stat Weights</button>
+              </div>
+            </div>
+            <div id="advisorWeightsOutput"></div>
+          </div>
+
+          <!-- Tool 2: Passive Top Nodes -->
+          <div id="advisor-panel-passives" class="advisor-subpanel" hidden>
+            <div class="advisor-action-bar">
+              <div>
+                <h3>Next-Point Passive Heatmap &amp; Top-5 Nodes</h3>
+                <span class="panel-note">BFS reachable notables/keystones from your allocated tree + safe leaf refund audit.</span>
+              </div>
+              <div class="advisor-inline-controls">
+                <label class="panel-note" for="advisorPassiveDistSelect">Max distance:</label>
+                <select id="advisorPassiveDistSelect" class="studio-select">
+                  <option value="3">Up to 3 pts</option>
+                  <option value="5" selected>Up to 5 pts</option>
+                </select>
+                <button type="button" class="btn btn-primary advisor-run-btn" id="btnRunPassiveNodes">Find Top 5 Nodes</button>
+              </div>
+            </div>
+            <div id="advisorPassivesOutput"></div>
+          </div>
+
+          <!-- Tool 3: Support Gem Auto-Ranker -->
+          <div id="advisor-panel-supports" class="advisor-subpanel" hidden>
+            <div class="advisor-action-bar">
+              <div>
+                <h3>Live Support Gem Auto-Ranker</h3>
+                <span class="panel-note">Tests every compatible PoB2 support gem on your main skill with clean rollback.</span>
+              </div>
+              <div class="advisor-inline-controls">
+                <select id="advisorSupportGroupSelect" class="studio-select" aria-label="Skill group to rank supports for">
+                  <option value="0">Main Active Skill</option>
+                </select>
+                <label class="toggle-label" title="Lineage supports are excluded by default per PoB2 Workbench rules">
+                  <input type="checkbox" id="toggleAdvisorLineage" />
+                  <span>Include Lineage</span>
+                </label>
+                <button type="button" class="btn btn-primary advisor-run-btn" id="btnRunSupportRanker">Rank Support Gems</button>
+              </div>
+            </div>
+            <div id="advisorSupportsOutput"></div>
+          </div>
+
+          <!-- Tool 4: Paste-an-Item Tester + Smart Upgrade Suggester -->
+          <div id="advisor-panel-items" class="advisor-subpanel" hidden>
+            <div class="two-col advisor-split">
+              <div class="advisor-subcard">
+                <h4>Mode A — Paste &amp; Test Item (Ctrl+C from PoE2 / Trade)</h4>
+                <textarea id="advisorItemInput" class="advisor-textarea" rows="7" placeholder="Paste PoE2 item text here (Ctrl+C in-game or from trade site)..."></textarea>
+                <div class="advisor-inline-controls" style="margin-top:0.6rem;">
+                  <select id="advisorItemSlotSelect" class="studio-select" aria-label="Target item slot">
+                    <option value="">Auto-Detect from Base Type</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleItem">Load Sample Ring</button>
+                  <button type="button" class="btn btn-primary advisor-run-btn" id="btnRunItemTest">Test Item</button>
+                </div>
+              </div>
+              <div class="advisor-subcard">
+                <h4>Mode B — Smart Upgrade Suggester</h4>
+                <p class="panel-note" style="margin-top:0;">
+                  Don&apos;t know what to search on Trade? Pick any rare slot (or auto-pick your weakest slot) to generate a realistic upgraded rare on your base type and prove its exact live DPS &amp; EHP gain in WASM.
+                </p>
+                <div class="advisor-inline-controls" style="margin-top:0.75rem;">
+                  <select id="advisorSuggestSlotSelect" class="studio-select" aria-label="Slot to suggest upgrade for">
+                    <option value="auto">Auto-Pick Weakest Rare Slot</option>
+                  </select>
+                  <button type="button" class="btn btn-primary advisor-run-btn" id="btnRunSuggestUpgrade">Auto-Suggest &amp; Prove Upgrade</button>
+                </div>
+              </div>
+            </div>
+            <div id="advisorItemOutput" style="margin-top:1rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1B: BOSS READINESS & PINNACLE SURVIVABILITY MATRIX (RANK #3) -->
+      <div class="tab-panel" id="tab-boss" role="tabpanel" hidden>
+        <div class="forge-panel boss-controls-bar">
+          <div>
+            <h2>Pinnacle Boss Survivability Matrix</h2>
+            <p class="panel-desc" id="bossPresetDesc">Benchmarks your Physical, Elemental, and Chaos Max Hit Taken against editable endgame boss slam thresholds.</p>
+          </div>
+          <div class="boss-controls-right">
+            <div class="mode-switch" role="group" aria-label="Boss tier preset">
+              <button type="button" class="boss-preset-btn" data-boss-preset="t15">T15 Map Boss</button>
+              <button type="button" class="boss-preset-btn is-active" data-boss-preset="pinnacle">Pinnacle Boss</button>
+              <button type="button" class="boss-preset-btn" data-boss-preset="uber">Uber Pinnacle</button>
+            </div>
+            <label class="toggle-control boss-stress-toggle">
+              <input type="checkbox" id="toggleBossUnbuffed" />
+              <span>Stress-Test: Flasks &amp; Charms OFF</span>
+            </label>
+            <span id="bossStressSourceBadge" class="tag-chip" hidden>Static Estimate</span>
+          </div>
+        </div>
+
+        <div id="bossVerdictBanner" class="forge-panel forge-chamfer boss-verdict-banner"></div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Damage Channel Threshold Matrix</h2>
+            <span class="panel-note">Edit any threshold below to customize for specific boss mechanics or map mods</span>
+          </div>
+          <div id="bossThresholdInputs" class="boss-threshold-inputs"></div>
+          <div id="bossChannelGrid" class="boss-channel-grid"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Primary One-Shot Bottleneck &amp; Fix</h2>
+            </div>
+            <div id="bossBottleneckBox" class="boss-bottleneck-box"></div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Flask &amp; Charm Dependency Audit</h2>
+              <span id="bossFlaskCountBadge" class="tag-chip"></span>
+            </div>
+            <div id="bossFlaskAudit" class="diag-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SKILLS & OPTIMIZER -->
+      <div class="tab-panel" id="tab-skills" role="tabpanel" hidden>
+        <section class="panel wb-panel" aria-labelledby="wbSupportHeading">
+          <h2 id="wbSupportHeading">Rank support swaps</h2>
+          <p class="panel-desc">Replace one support at a time and compare the same swap in Mapping and Sustained Boss.</p>
+          <div id="wbSupport"></div>
+          <p class="wb-status wb-rank-progress" id="wbSupportProgress" role="status"></p>
+        </section>
+        <div class="forge-panel optimizer-bar">
+          <div>
+            <h2>Support Gem Optimizer — <span id="optModeHeading">Mapping Mode</span></h2>
+            <p class="panel-desc" id="optModeDesc">
+              Preserves clear and AoE coverage supports while flagging weak damage links and filtering out combo/rage-consuming supports on spammed skills.
+            </p>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="toggleLineage" />
+            <span>Include Lineage supports</span>
+          </label>
+        </div>
+
+        <div id="optimizerCards" class="opt-grid"></div>
+
+        <div class="forge-panel live-engine-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Live Headless PoB2 Engine (<code>--groups</code> &amp; What-If Simulator)</h2>
+              <p class="panel-desc" id="liveEngineStatusDesc">In-Browser WASM Engine ready (zero server, zero config). Click <strong>Run Live Calc</strong> to execute real <code>PathOfBuilding-PoE2</code> per-skill <code>--groups</code> DPS, live-vs-XML defence deltas, and What-If simulations directly in your browser.</p>
+            </div>
+            <div class="export-actions" style="margin-top:0">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRunLiveCalc">Run Live Calc</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnConfigureLiveFromTab">Engine Settings</button>
+            </div>
+          </div>
+
+          <div id="liveEngineProgress" class="wasm-progress-wrap" hidden aria-live="polite">
+            <div class="wasm-progress-meta">
+              <span id="liveEngineProgressMsg">Loading PoB2 WASM Engine… 4.7 MB — cached locally after first run</span>
+              <span id="liveEngineProgressPct" class="wasm-progress-pct">0%</span>
+            </div>
+            <div class="wasm-progress-track">
+              <div id="liveEngineProgressFill" class="wasm-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="what-if-row">
+            <div class="what-if-presets" id="whatIfPresets" aria-label="Quick What-If modifier presets">
+              <span class="what-if-presets-label">Quick add:</span>
+              <button type="button" class="chip-btn" data-whatif="+20% to Chaos Resistance">+20% Chaos Res</button>
+              <button type="button" class="chip-btn" data-whatif="+30% to Critical Damage Bonus">+30% Crit Dmg</button>
+              <button type="button" class="chip-btn" data-whatif="20% more Attack Speed">20% More Atk Spd</button>
+              <button type="button" class="chip-btn" data-whatif="20% more Spell Damage">20% More Spell Dmg</button>
+              <button type="button" class="chip-btn" data-whatif="+300 to maximum Energy Shield">+300 Max ES</button>
+              <button type="button" class="chip-btn" data-whatif="+200 to maximum Life">+200 Max Life</button>
+              <button type="button" class="chip-btn chip-btn-muted" id="btnClearWhatIf">Clear</button>
+            </div>
+            <label for="whatIfInput" class="sr-only">What-If custom modifiers (one per line)</label>
+            <textarea id="whatIfInput" class="code-textarea" rows="2" spellcheck="false" placeholder="Optional What-If modifiers (one per line), e.g.:
++20% to Chaos Resistance
++30% to Critical Damage Bonus"></textarea>
+          </div>
+          <div id="liveEngineError" class="error-banner" role="alert" hidden></div>
+
+          <div id="liveEngineResults" class="live-results-wrap" hidden>
+            <div class="live-results-toolbar">
+              <span id="liveCalcMeta" class="panel-note"></span>
+              <div class="export-actions" style="margin-top:0">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCopyLiveMd">Copy Live Summary (MD)</button>
+                <span id="liveCopyStatus" class="copy-status" role="status"></span>
+              </div>
+            </div>
+            <div class="sub-section">
+              <h3>Live Per-Skill <code>--groups</code> Breakdown (Sustained vs. Per-Use)</h3>
+              <div class="table-scroll">
+                <table class="data-table" id="liveGroupsTable">
+                  <thead>
+                    <tr>
+                      <th>Grp</th>
+                      <th>Skill</th>
+                      <th>Type</th>
+                      <th class="num">TotalDPS (Sustained)</th>
+                      <th class="num">CombinedDPS</th>
+                      <th class="num">Avg Hit</th>
+                      <th class="num">Speed</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="two-col" style="margin-top:1rem;margin-bottom:0">
+              <div class="sub-section" style="margin-top:0">
+                <h3>Live vs. XML Defence Deltas</h3>
+                <div id="liveDefenceDeltas" class="metrics-grid"></div>
+              </div>
+              <div class="sub-section" style="margin-top:0">
+                <h3>What-If Modifier Gains</h3>
+                <div id="liveWhatIfList" class="diag-list"></div>
+              </div>
+            </div>
+
+            <div id="liveFlasksOffWrap" class="sub-section" style="margin-top:1rem" hidden>
+              <h3>Flasks &amp; Charms OFF Stress-Test <span class="panel-note" style="font-weight:400;margin-left:0.4rem">Unpadded baseline vs. live active flasks/charms</span></h3>
+              <div id="liveFlasksOffGrid" class="metrics-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>All Socket Groups &amp; Gem Links</h2>
+            <span id="skillCountBadge" class="tag-chip"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="skillsTable">
+              <thead>
+                <tr>
+                  <th>Grp</th>
+                  <th>Active Skill</th>
+                  <th>Tags / Slot</th>
+                  <th>Linked Gems (Level / Quality)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: GEAR WORKBENCH -->
+      <div class="tab-panel" id="tab-gear" role="tabpanel" hidden>
+        <section class="panel wb-panel" aria-labelledby="wbGearHeading">
+          <h2 id="wbGearHeading">Rank gear swaps</h2>
+          <p class="panel-desc">Compare pasted items for one slot. Workbench can also test higher rolls on an eligible equipped rare.</p>
+          <div id="wbGear"></div>
+          <p class="wb-status wb-rank-progress" id="wbGearProgress" role="status"></p>
+        </section>
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Slot-by-Slot Rare Affix Audit</h2>
+            <span class="panel-note">Flags dead mods, redundant sustain, and excess OverCap</span>
+          </div>
+          <div id="gearAuditGrid" class="audit-grid"></div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Equipped &amp; Socketed Items</h2>
+            <div id="gearGroupFilters" class="filter-pills"></div>
+          </div>
+          <div id="gearGroupsContainer" class="gear-groups"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TREE, CONFIG & NOTES -->
+      <div class="tab-panel" id="tab-tree" role="tabpanel" hidden>
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Passive Tree Summary</h2>
+            </div>
+            <div id="treeSummary" class="metrics-grid"></div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Configuration &amp; Campaign Quest Rewards</h2>
+            </div>
+            <div id="configSummary" class="config-summary"></div>
+          </div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Build Notes</h2>
+          </div>
+          <pre id="buildNotes" class="notes-block"></pre>
+        </div>
+      </div>
+
+
+      <!-- TAB: AUTOCONFIG INTELLIGENCE -->
+      <div class="tab-panel" id="tab-autoconfig" role="tabpanel" hidden>
+        <div class="forge-panel">
+          <div class="panel-head">
+            <div>
+              <h2>PoB2 AutoConfig Intelligence</h2>
+              <p class="panel-desc">Evidence-driven native LuaJIT configuration audit. Preserves imported <code>ConfigSet #1</code> and all <code>quest*</code> inputs while generating 5 calibrated native <code>ConfigSet</code> profiles.</p>
+            </div>
+            <div class="ac-header-actions">
+              <button type="button" class="btn btn-primary" id="btnAutoConfigRun">Analyze &amp; Compare 5 Profiles</button>
+              <button type="button" class="btn btn-secondary" id="btnAutoConfigApply">Apply Active Profile</button>
+              <button type="button" class="btn btn-secondary" id="btnAutoConfigExport">Export Native ConfigSets</button>
+              <button type="button" class="btn btn-ghost" id="btnAutoConfigResetLocks">Reset Locks</button>
+            </div>
+          </div>
+          <div id="autoconfigStatus" class="ac-status-bar" hidden></div>
+          <div id="autoconfigFullDpsAudit" class="ac-audit-banner" hidden></div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h3>5-Profile Comparison vs. Imported ConfigSet #1</h3>
+            <span class="panel-note">Click any profile row to inspect its decisions and lock overrides</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Profile</th>
+                  <th class="num">Combined DPS</th>
+                  <th class="num">DPS &Delta;</th>
+                  <th class="num">Total EHP</th>
+                  <th class="num">EHP &Delta;</th>
+                  <th class="num">Phys Max Hit</th>
+                  <th class="num">Conflicts</th>
+                </tr>
+              </thead>
+              <tbody id="autoconfigCompareTableBody">
+                <tr><td colspan="7" class="panel-note">Click &ldquo;Analyze &amp; Compare 5 Profiles&rdquo; to run native LuaJIT evaluation.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="autoconfigSelectedTitle">AutoConfig &mdash; Sustained Boss</h3>
+              <p id="autoconfigSelectedDesc" class="panel-note">Inspect per-variable relevance, evidence provenance, and lock overrides.</p>
+            </div>
+            <div id="autoconfigProfileTabs" class="mode-switch" role="group" aria-label="AutoConfig profile selector">
+              <button type="button" class="mode-btn" data-ac-profile="baseline">Baseline</button>
+              <button type="button" class="mode-btn" data-ac-profile="mapping">Mapping</button>
+              <button type="button" class="mode-btn is-active" data-ac-profile="sustained_boss">Sustained Boss</button>
+              <button type="button" class="mode-btn" data-ac-profile="burst">Burst</button>
+              <button type="button" class="mode-btn" data-ac-profile="defensive">Defensive</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Config Variable</th>
+                  <th>Status</th>
+                  <th>Imported</th>
+                  <th>Planned</th>
+                  <th>Confidence</th>
+                  <th>Evidence &amp; Rationale</th>
+                  <th>User Lock / Override</th>
+                </tr>
+              </thead>
+              <tbody id="autoconfigDecisionsBody">
+                <tr><td colspan="7" class="panel-note">Run AutoConfig analysis to inspect variable decisions.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h3>Per-Setting Leave-One-Out Impact</h3>
+            <span class="panel-note">Isolated DPS, EHP, and Phys Max Hit delta contributed by each active setting</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Setting</th>
+                  <th>Value</th>
+                  <th class="num">DPS Impact</th>
+                  <th class="num">EHP Impact</th>
+                  <th class="num">Phys Max Hit &Delta;</th>
+                </tr>
+              </thead>
+              <tbody id="autoconfigDeltasBody">
+                <tr><td colspan="5" class="panel-note">Run comparison to compute per-setting deltas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="autoconfigApplyWrap" class="forge-panel" hidden>
+          <div class="panel-head">
+            <h3>Applied Profile &mdash; Active Socket Group Recalculation</h3>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Skill</th>
+                  <th class="num">Total DPS</th>
+                  <th class="num">Combined DPS</th>
+                  <th class="num">Avg Hit</th>
+                  <th class="num">Speed</th>
+                </tr>
+              </thead>
+              <tbody id="autoconfigApplyGroupsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="autoconfigExportWrap" class="forge-panel" hidden>
+          <div class="panel-head">
+            <h3>Exported PoB2 Share Code (Native ConfigSets Preserved)</h3>
+            <div class="ac-header-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAutoConfigCopyCode">Copy Share Code</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAutoConfigDownloadXml">Download .xml</button>
+            </div>
+          </div>
+          <textarea id="autoconfigExportCode" class="code-textarea" rows="3" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 4B: MULTI-SNAPSHOT PROGRESSION TIMELINE (RANK #6) -->
+      <div class="tab-panel" id="tab-timeline" role="tabpanel" hidden>
+        <div class="forge-panel timeline-header-bar">
+          <div>
+            <h2>Character Progression Timeline (2–6 Snapshots)</h2>
+            <p class="panel-desc">Track your build across milestones (Act 6 &rarr; Early Maps &rarr; T15 Farm &rarr; Pinnacle Bossing) to visualize DPS, Total EHP, Life + ES, and Chaos Resistance jumps.</p>
+          </div>
+          <div class="timeline-header-actions">
+            <button type="button" class="btn btn-primary" id="btnLoadSampleTimeline">Load 4-Stage Sample</button>
+            <button type="button" class="btn btn-secondary" id="btnAddCurrentSnapshot">+ Add Active Build</button>
+            <button type="button" class="btn btn-ghost" id="btnClearTimeline">Clear</button>
+          </div>
+        </div>
+
+        <div class="forge-panel timeline-add-panel">
+          <div class="panel-head">
+            <h3>Add Snapshot (<span id="timelineCountLabel">0 / 6</span>)</h3>
+            <span class="panel-note">Upload a .txt/.xml, paste a share code, or pick from Recent Builds</span>
+          </div>
+          <div class="timeline-add-grid">
+            <input type="text" id="timelineLabelInput" class="code-input-line" placeholder="Milestone label (e.g. Early Maps, T15 Farm, Uber Ready)" />
+            <input type="text" id="timelineCodeInput" class="code-input-line" placeholder="Paste PoB2 share code / XML (or upload file ->)" />
+            <div class="timeline-add-btns">
+              <input type="file" id="timelineFileInput" accept=".txt,.xml,.pob,text/plain,application/xml" hidden />
+              <button type="button" class="btn btn-secondary btn-sm" id="btnTimelineUpload">Upload File</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnTimelineAdd">Add Snapshot</button>
+            </div>
+          </div>
+          <div id="timelineError" class="error-banner" role="alert" hidden></div>
+          <div id="timelineChips" class="timeline-chips"></div>
+        </div>
+
+        <div id="timelineChartsWrap" hidden>
+          <div class="two-col">
+            <div class="forge-panel">
+              <div class="panel-head">
+                <h2>Full DPS &amp; Total EHP Curve</h2>
+                <span class="panel-note">Brass = Full DPS &nbsp;|&nbsp; Emerald = Total EHP</span>
+              </div>
+              <div class="timeline-chart-wrap">
+                <canvas id="timelineDpsEhpChart" aria-label="DPS and EHP progression chart"></canvas>
+              </div>
+            </div>
+
+            <div class="forge-panel">
+              <div class="panel-head">
+                <h2>Life + ES Pool &amp; Chaos Res Curve</h2>
+                <span class="panel-note">Steel = Life + ES &nbsp;|&nbsp; Violet = Chaos Res %</span>
+              </div>
+              <div class="timeline-chart-wrap">
+                <canvas id="timelinePoolChaosChart" aria-label="Pool and Chaos Resistance progression chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Milestone Breakdown &amp; Biggest Jumps</h2>
+              <span class="panel-note">Highlighted emerald cells mark the largest single-step upgrade</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="timelineTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Milestone Label</th>
+                    <th class="num">Level</th>
+                    <th class="num">Full DPS</th>
+                    <th class="num">Total EHP</th>
+                    <th class="num">Life + ES</th>
+                    <th class="num">Chaos Res</th>
+                    <th class="num">Phys Max Hit</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: EXPORT & SHARE -->
+      <div class="tab-panel" id="tab-export" role="tabpanel" hidden>
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Download Deliverables</h2>
+            </div>
+            <p class="panel-desc">Export the decoded build breakdown, optimizer recommendations, or raw PoB2 XML directly from your browser.</p>
+            <div class="export-actions">
+              <button type="button" class="btn btn-primary" id="btnExportMdPanel">Download Decoded Markdown (.md)</button>
+              <button type="button" class="btn btn-secondary" id="btnExportXml">Download Raw PoB2 XML (.xml)</button>
+              <button type="button" class="btn btn-secondary" id="btnExportJson">Download Structured JSON (.json)</button>
+            </div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Shareable Studio Link</h2>
+              <span class="panel-note">Encodes build in <code>#build=</code> URL hash</span>
+            </div>
+            <input type="text" id="shareLinkBox" class="code-input-line" readonly />
+            <div id="shareLinkWarn" class="warning-banner" style="margin-top:0.6rem" hidden></div>
+            <div class="export-actions">
+              <button type="button" class="btn btn-primary" id="btnCopyShareLink">Copy Shareable Link</button>
+              <span id="shareLinkStatus" class="copy-status" role="status"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="forge-panel card-export-panel">
+          <div class="panel-head">
+            <h2>Discord / Reddit Build Card (1200&times;675 PNG)</h2>
+            <div class="export-actions" style="margin-top:0">
+              <button type="button" class="btn btn-primary" id="btnDownloadCardPng">Download PNG Card</button>
+            </div>
+          </div>
+          <p class="panel-desc" style="margin-bottom:0.85rem">High-contrast obsidian-and-brass summary card rendered locally on HTML5 Canvas — ready to drop into Discord, Reddit, or build guides.</p>
+          <div class="card-preview-frame">
+            <canvas id="buildCardPreview" width="1200" height="675" aria-label="Build Summary Card Preview"></canvas>
+          </div>
+        </div>
+
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Normalized PoB2 Share Code</h2>
+            <span class="panel-note">Preserves '=' Base64 padding for PoB2 import</span>
+          </div>
+          <textarea id="exportCodeBox" class="code-textarea" rows="4" readonly></textarea>
+          <div class="export-actions">
+            <button type="button" class="btn btn-secondary" id="btnCopyCode">Copy Share Code</button>
+            <span id="copyStatus" class="copy-status" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIDE-BY-SIDE COMPARE VIEW (RANK #1) -->
+    <section id="compareView" class="compare-view" hidden aria-label="Side-by-Side Build Diff">
+      <div class="compare-loader-header">
+        <div>
+          <h1>Side-by-Side Build Diff Studio</h1>
+          <p class="panel-desc">Load a Baseline (Build A) and an Upgraded or Alternative variant (Build B) to inspect DPS/EHP deltas, radar profiles, resistance &amp; attribute gauges, and changed support gems or gear slots.</p>
+        </div>
+        <div class="compare-header-actions">
+          <button type="button" class="btn btn-primary" id="btnLoadSampleCompare">Load Sample Baseline vs. Upgraded</button>
+          <button type="button" class="btn btn-secondary" id="btnSwapCompare">Swap A ↔ B</button>
+        </div>
+      </div>
+
+      <div class="compare-loaders">
+        <div class="forge-panel compare-slot-panel">
+          <div class="panel-head">
+            <h2>Build A <span class="slot-tag slot-tag-a">Baseline</span></h2>
+            <div class="slot-quick-picks">
+              <select id="recentSelectA" class="studio-select" aria-label="Pick recent build for Build A">
+                <option value="">Recent builds...</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnUseCurrentA" hidden>Use Active Build</button>
+            </div>
+          </div>
+          <div id="dropZoneA" class="drop-zone drop-zone-compact" tabindex="0" role="button">
+            <input type="file" id="fileInputA" accept=".txt,.xml,.pob,text/plain,application/xml" hidden />
+            <span class="drop-hint">Drop <code>.txt</code> / <code>.xml</code> or click to upload Build A</span>
+          </div>
+          <textarea id="codeInputA" class="code-textarea" rows="3" spellcheck="false" placeholder="Paste Build A share code, XML, or pobb.in link..."></textarea>
+        </div>
+
+        <div class="forge-panel compare-slot-panel">
+          <div class="panel-head">
+            <h2>Build B <span class="slot-tag slot-tag-b">Variant / Upgrade</span></h2>
+            <div class="slot-quick-picks">
+              <select id="recentSelectB" class="studio-select" aria-label="Pick recent build for Build B">
+                <option value="">Recent builds...</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnUseCurrentB" hidden>Use Active Build</button>
+            </div>
+          </div>
+          <div id="dropZoneB" class="drop-zone drop-zone-compact" tabindex="0" role="button">
+            <input type="file" id="fileInputB" accept=".txt,.xml,.pob,text/plain,application/xml" hidden />
+            <span class="drop-hint">Drop <code>.txt</code> / <code>.xml</code> or click to upload Build B</span>
+          </div>
+          <textarea id="codeInputB" class="code-textarea" rows="3" spellcheck="false" placeholder="Paste Build B share code, XML, or pobb.in link..."></textarea>
+        </div>
+      </div>
+
+      <div id="compareError" class="error-banner" role="alert" hidden></div>
+
+      <div class="compare-run-bar">
+        <button type="button" class="btn btn-primary" id="btnRunCompare">Compare Builds (VS)</button>
+        <button type="button" class="btn btn-secondary" id="btnCopyCompareLink" hidden>Copy Shareable Diff Link</button>
+        <span id="compareLinkStatus" class="copy-status" role="status"></span>
+      </div>
+
+      <!-- COMPARE ARENA OUTPUT -->
+      <div id="compareArena" class="compare-arena" hidden>
+        <!-- Dual Emblem Banner with Center VS Medallion -->
+        <div class="vs-banner forge-panel forge-chamfer">
+          <div class="vs-side vs-side-a" id="vsBannerA"></div>
+          <div class="vs-medallion" aria-hidden="true"><span>VS</span></div>
+          <div class="vs-side vs-side-b" id="vsBannerB"></div>
+        </div>
+
+        <!-- Headline Delta Bars -->
+        <div class="forge-panel">
+          <div class="panel-head">
+            <h2>Headline Stat Deltas (Build A → Build B)</h2>
+            <span class="panel-note">Emerald ▲ = upgrade &nbsp;|&nbsp; Ember ▼ = regression</span>
+          </div>
+          <div id="compareDeltaBars" class="delta-bars-grid"></div>
+        </div>
+
+        <!-- Radar + Segmented Resistance & Attribute Gauges -->
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>6-Axis Combat &amp; Defence Radar</h2>
+              <span class="panel-note">Steel = Build A &nbsp;|&nbsp; Brass = Build B</span>
+            </div>
+            <div class="radar-wrap">
+              <canvas id="compareRadarChart" aria-label="6-axis combat radar comparison"></canvas>
+            </div>
+            <div id="compareRadarTable" class="radar-mini-grid"></div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Segmented Resistances &amp; Attributes</h2>
+              <span class="panel-note">Build A (top) vs. Build B (bottom)</span>
+            </div>
+            <div id="compareResBars" class="seg-compare-list"></div>
+            <div class="sub-head">
+              <h3>Attributes &amp; Spirit</h3>
+            </div>
+            <div id="compareAttrBars" class="seg-compare-list"></div>
+          </div>
+        </div>
+
+        <!-- Support Gem Diff + Gear Slot Diff -->
+        <div class="two-col">
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Changed Support Gems &amp; Skill Links</h2>
+              <span id="compareSkillDiffCount" class="tag-chip"></span>
+            </div>
+            <div id="compareSkillDiff" class="diff-card-list"></div>
+          </div>
+
+          <div class="forge-panel">
+            <div class="panel-head">
+              <h2>Swapped &amp; Modified Gear Slots</h2>
+              <span id="compareGearDiffCount" class="tag-chip"></span>
+            </div>
+            <div id="compareGearDiff" class="diff-card-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIVE ENGINE SETTINGS MODAL -->
+  <div id="engineSettingsModal" class="studio-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="engineModalTitle">
+    <div class="forge-panel forge-chamfer studio-modal">
+      <div class="panel-head">
+        <h2 id="engineModalTitle">Live PoB2 Engine Settings</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseEngineModal">Close</button>
+      </div>
+
+      <div class="wasm-status-card">
+        <div class="wasm-status-head">
+          <strong>In-Browser WASM Engine (Default — Zero Config)</strong>
+          <span id="wasmModalBadge" class="tag-chip tag-safe">Active</span>
+        </div>
+        <p class="panel-desc" style="margin:0.35rem 0 0.75rem">
+          Runs <code>PathOfBuilding-PoE2</code> Lua 5.2 compiled to WebAssembly directly in a local Web Worker (~4.7 MB download, cached in browser Cache Storage for &lt;1s repeat loads). Zero server, zero cost, zero setup.
+        </p>
+        <div class="export-actions" style="margin-top:0">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPreloadWasm">Preload WASM Engine</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearWasmCache">Clear Local Cache</button>
+        </div>
+      </div>
+
+      <div class="wasm-status-card render-status-card">
+        <div class="wasm-status-head">
+          <strong>Hosted Render LuaJIT Server (Optional Override)</strong>
+          <span id="renderModalBadge" class="tag-chip">Standby</span>
+        </div>
+        <p class="panel-desc" style="margin:0.35rem 0 0.75rem">
+          Routes calculations to the live native <code>LuaJIT 2.1</code> Docker worker at <code>pob2-workbench-worker.onrender.com</code>. Useful for offloading RAM on older/mobile devices or cross-checking native LuaJIT vs. WASM results. The free host sleeps after 15 min idle, so the first request after that takes about a minute.
+        </p>
+        <div class="export-actions" style="margin-top:0">
+          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use Render LuaJIT Server</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSwitchToWasmQuick" hidden>Switch Back to WASM</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnTestRenderQuick">Test Render /health</button>
+        </div>
+      </div>
+
+      <div id="engineTestResult" class="copy-status" style="margin-top:0.75rem" role="status"></div>
+
+      <div class="engine-compare-box">
+        <div class="engine-compare-title">Why choose one over the other?</div>
+        <table class="engine-compare-table">
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>In-Browser WASM (Default)</th>
+              <th>Render LuaJIT Server</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Speed &amp; Wake</strong></td>
+              <td>Zero server wake; &lt;1s init once cached (~4.7 MB)</td>
+              <td>~45–60s cold wake after 15 min idle; fast native JIT when warm</td>
+            </tr>
+            <tr>
+              <td><strong>Device Load</strong></td>
+              <td>Runs locally in your browser (~40 MB RAM)</td>
+              <td>Zero local download or CPU/RAM load on your device</td>
+            </tr>
+            <tr>
+              <td><strong>Runtime</strong></td>
+              <td>Lua 5.2 WASM + C shims (100% offline-capable)</td>
+              <td>Native Linux LuaJIT 2.1 (great for cross-verifying edge cases)</td>
+            </tr>
+            <tr>
+              <td><strong>Best For</strong></td>
+              <td>Daily use, instant What-Ifs, full privacy</td>
+              <td>Low-RAM phones/tablets or verifying native LuaJIT parity</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details id="engineAdvancedDetails" class="engine-advanced-details">
+        <summary>Advanced: Optional External HTTP Worker Override</summary>
+        <p class="panel-desc" style="margin:0.5rem 0 0.75rem">
+          Leave blank to use the built-in In-Browser WASM Engine. If you self-host <code>worker/</code> (Docker, Fly.io, or Render), enter its URL below to route calculations there instead.
+        </p>
+        <div class="modal-fields">
+          <div class="boss-input-field">
+            <label for="engineEndpointInput">External PoB2 Worker Endpoint URL</label>
+            <input type="url" id="engineEndpointInput" placeholder="https://your-pob2-worker.fly.dev or http://localhost:8080" />
+          </div>
+          <div class="boss-input-field">
+            <label for="engineTokenInput">Optional Bearer API Token</label>
+            <input type="password" id="engineTokenInput" placeholder="Leave blank if worker API_TOKEN is unset" />
+          </div>
+        </div>
+        <div class="export-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveEngineSettings">Save External Override</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnTestEngineConn">Test /health</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearEngineSettings">Use In-Browser WASM</button>
+        </div>
+      </details>
+
+    </div>
+  </div>
+
+  <dialog id="wbSnapshot" class="wb-snapshot" aria-labelledby="wbSnapshotTitle">
+    <form method="dialog">
+      <div class="wb-snapshot-head">
+        <h2 id="wbSnapshotTitle">Save PoB2 Snapshot</h2>
+        <button class="btn btn-ghost btn-sm" aria-label="Close snapshot">Close</button>
+      </div>
+    </form>
+    <p id="wbSnapshotState" class="panel-desc"></p>
+    <div class="wb-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="wbVerifySnapshot">Verify native reimport</button>
+      <button type="button" class="btn btn-primary btn-sm" data-wb-save="copy">Copy PoB2 code</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-wb-save="txt">Text (.txt)</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-wb-save="xml">XML (.xml)</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-wb-save="md">Markdown (.md)</button>
+    </div>
+    <p id="wbSnapshotStatus" role="status"></p>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>PoB2 Build Studio · Path of Building 2 inspection, comparison and optimization.</span>
+      <a href="https://github.com/Demonad112/POB2-workbench" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </div>
+  </footer>
+</body>
+</html>

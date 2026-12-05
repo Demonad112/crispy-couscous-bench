@@ -1,0 +1,3074 @@
+{
+ "_note": "Native LuaJIT answers on PoB2 5b1fd93 for js/sample-build.js, recorded from the local worker for the Batch 6 e2e; fields the client does not read are trimmed.",
+ "responses": {
+  "review": {
+   "engine": "native-luajit",
+   "contract_version": 1,
+   "pob_commit": "5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1",
+   "pob_version": "0.23.1",
+   "baseline": {
+    "main_group": 1
+   },
+   "groups": [
+    {
+     "group": 1,
+     "xml_index": 1,
+     "skill": "Storm Wave",
+     "enabled": true,
+     "supports": [
+      {
+       "enabled": true,
+       "id": 2,
+       "name": "Branching Fissures II"
+      },
+      {
+       "enabled": true,
+       "id": 3,
+       "name": "Magnified Area II"
+      },
+      {
+       "enabled": true,
+       "id": 4,
+       "name": "Pinpoint Critical"
+      },
+      {
+       "enabled": true,
+       "id": 5,
+       "name": "Culmination II"
+      },
+      {
+       "enabled": true,
+       "id": 6,
+       "name": "Lightning Attunement"
+      }
+     ]
+    },
+    {
+     "group": 2,
+     "xml_index": 2,
+     "skill": "Falling Thunder",
+     "enabled": true,
+     "supports": [
+      {
+       "enabled": true,
+       "id": 2,
+       "name": "Heavy Swing"
+      },
+      {
+       "enabled": true,
+       "id": 3,
+       "name": "Supercritical"
+      },
+      {
+       "enabled": true,
+       "id": 4,
+       "name": "Elemental Focus"
+      }
+     ]
+    },
+    {
+     "group": 3,
+     "xml_index": 3,
+     "skill": "Tempest Bell",
+     "enabled": true,
+     "supports": [
+      {
+       "enabled": true,
+       "id": 2,
+       "name": "Close Combat I"
+      },
+      {
+       "enabled": true,
+       "id": 3,
+       "name": "Concentrated Area"
+      },
+      {
+       "enabled": true,
+       "id": 4,
+       "name": "Overabundance I"
+      }
+     ]
+    },
+    {
+     "group": 4,
+     "xml_index": 4,
+     "skill": "Charged Staff",
+     "enabled": true,
+     "supports": [
+      {
+       "enabled": true,
+       "id": 2,
+       "name": "Prolonged Duration I"
+      },
+      {
+       "enabled": true,
+       "id": 3,
+       "name": "Lightning Exposure"
+      }
+     ]
+    },
+    {
+     "group": 5,
+     "xml_index": 5,
+     "skill": "Herald of Thunder",
+     "enabled": true,
+     "supports": [
+      {
+       "enabled": true,
+       "id": 2,
+       "name": "Innervate"
+      }
+     ]
+    },
+    {
+     "group": 6,
+     "skill": "Quarterstaff Strike",
+     "enabled": true,
+     "supports": []
+    }
+   ]
+  },
+  "support_options": {
+   "candidates": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemAdmixtureSupport",
+     "name": "Admixture"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAilithLineageSupport",
+     "name": "Ailith's Chimes"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAmbrosiaSupport",
+     "name": "Ambrosia"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAmbrosiaSupportTwo",
+     "name": "Ambrosia II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAmbushSupport",
+     "name": "Ambush"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArakaalisLustSupport",
+     "name": "Arakaali's Lust"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmourBreakSupport",
+     "name": "Armour Break I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmourBreakSupportTwo",
+     "name": "Armour Break II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmourBreakSupportThree",
+     "name": "Armour Break III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmourDemolisherSupport",
+     "name": "Armour Demolisher I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmourDemolisherSupportTwo",
+     "name": "Armour Demolisher II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmourExplosionSupport",
+     "name": "Armour Explosion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemArmsLengthSupport",
+     "name": "Arms Length"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAtaluiBloodlettingSupport",
+     "name": "Atalui's Bloodletting"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBhatairsVengeanceSupport",
+     "name": "Bhatair's Vengeance"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBitingFrostSupport",
+     "name": "Biting Frost I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBitingFrostSupportTwo",
+     "name": "Biting Frost II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBlazingCriticalSupport",
+     "name": "Blazing Critical"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBleedSupport",
+     "name": "Bleed I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBleedSupportTwo",
+     "name": "Bleed II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBleedSupportThree",
+     "name": "Bleed III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBleedSupportFour",
+     "name": "Bleed IV"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBlindSupport",
+     "name": "Blind I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBlindSupportTwo",
+     "name": "Blind II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBlindsideSupport",
+     "name": "Blindside"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodlustSupport",
+     "name": "Bloodlust"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBoneShrapnelSupport",
+     "name": "Bone Shrapnel"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBountySupport",
+     "name": "Bounty I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBountySupportTwo",
+     "name": "Bounty II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBranchingFissuresSupport",
+     "name": "Branching Fissures I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBreachlordsRiftSupport",
+     "name": "Breachlord's Rift"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBrinkSupport",
+     "name": "Brink I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBrinkSupportTwo",
+     "name": "Brink II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBrittleArmourSupport",
+     "name": "Brittle Armour"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBrutalitySupport",
+     "name": "Brutality I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBrutalitySupportTwo",
+     "name": "Brutality II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBrutalitySupportThree",
+     "name": "Brutality III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemSupportBurstingPlague",
+     "name": "Bursting Plague"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCadenceSupport",
+     "name": "Cadence"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAddedChaosDamageSupport",
+     "name": "Chaos Attunement"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCharmBountySupport",
+     "name": "Charm Bounty"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemClashSupport",
+     "name": "Clash"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCloseCombatSupport",
+     "name": "Close Combat I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCloseCombatSupportTwo",
+     "name": "Close Combat II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAddedColdDamageSupport",
+     "name": "Cold Attunement"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemColdExposureSupport",
+     "name": "Cold Exposure"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemColdPenetrationSupport",
+     "name": "Cold Penetration"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCommiserateSupport",
+     "name": "Commiserate"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemConcentratedAreaSupport",
+     "name": "Concentrated Area"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemConcoctSupport",
+     "name": "Concoct I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemConcoctSupportTwo",
+     "name": "Concoct II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemConcussiveRunesSupport",
+     "name": "Concussive Runes"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCorrosion",
+     "name": "Corrosion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeadlyCurrentSupport",
+     "name": "Coursing Current"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCullingStrikeSupport",
+     "name": "Culling Strike I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCullingStrikeSupportTwo",
+     "name": "Culling Strike II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemCulminationSupport",
+     "name": "Culmination I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDazeSupport",
+     "name": "Daze"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeadlyPoisonSupport",
+     "name": "Deadly Poison I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeadlyPoisonSupportTwo",
+     "name": "Deadly Poison II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeepCutsSupport",
+     "name": "Deep Cuts I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeepCutsSupportTwo",
+     "name": "Deep Cuts II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLastingFrostSupport",
+     "name": "Deep Freeze"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDefySupport",
+     "name": "Defy I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDefySupportTwo",
+     "name": "Defy II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDelayedGratificationSupport",
+     "name": "Delayed Gratification"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeliberationSupport",
+     "name": "Deliberation"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDerangeSupport",
+     "name": "Derange"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDiallasDesireSupport",
+     "name": "Dialla's Desire"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEfficiencySupport",
+     "name": "Efficiency I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEfficiencySupportTwo",
+     "name": "Efficiency II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemElectrocuteSupport",
+     "name": "Electrocute"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemShockingRiftSupport",
+     "name": "Electromagnetism"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemElementalArmamentSupport",
+     "name": "Elemental Armament I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemElementalArmamentSupportTwo",
+     "name": "Elemental Armament II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemElementalArmamentSupportThree",
+     "name": "Elemental Armament III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemElementalFocusSupport",
+     "name": "Elemental Focus"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEmbitterSupport",
+     "name": "Embitter"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeavyStunEnduranceSupportOne",
+     "name": "Enduring Impact I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeavyStunEnduranceSupportTwo",
+     "name": "Enduring Impact II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEonyrsThunderSupport",
+     "name": "Eonyr's Thunder"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEscalatingPoisonSupport",
+     "name": "Escalating Poison"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEshsProwessSupport",
+     "name": "Esh's Prowess"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEshsRadianceSupport",
+     "name": "Esh's Radiance"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIgniteDurationSupport",
+     "name": "Eternal Flame I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIgniteDurationSupportTwo",
+     "name": "Eternal Flame II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIgniteDurationSupportThree",
+     "name": "Eternal Flame III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExciseSupport",
+     "name": "Excise"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExecrateSupport",
+     "name": "Execrate"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExecuteSupport",
+     "name": "Execute I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExecuteSupportTwo",
+     "name": "Execute II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExecuteSupportThree",
+     "name": "Execute III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExpanseSupport",
+     "name": "Expanse"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemExploitWeaknessSupport",
+     "name": "Exploit Weakness"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFerocitySupport",
+     "name": "Ferocity"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFieryDeathSupport",
+     "name": "Fiery Death"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+     "name": "Fire Attunement"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFireExposureSupport",
+     "name": "Fire Exposure"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFirePenetrationSupport",
+     "name": "Fire Penetration I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFirePenetrationSupportTwo",
+     "name": "Fire Penetration II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFlamePillarSupport",
+     "name": "Flame Pillar"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFreezeSupport",
+     "name": "Freeze"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFrenziedRiposteSupport",
+     "name": "Frenzied Riposte"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChillingIceSupport",
+     "name": "Frost Nexus"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFrostfireSupport",
+     "name": "Frostfire"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFrozenSpiteSupport",
+     "name": "Frozen Spite"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHaemocrystalsSupport",
+     "name": "Haemocrystals"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMeleePhysicalDamageSupport",
+     "name": "Heavy Swing"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeftSupport",
+     "name": "Heft"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeightenedAccuracySupport",
+     "name": "Heightened Accuracy I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeightenedAccuracySupportTwo",
+     "name": "Heightened Accuracy II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHourglassSupport",
+     "name": "Hourglass"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIceBiteSupport",
+     "name": "Ice Bite I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIceBiteSupportTwo",
+     "name": "Ice Bite II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIgniteSupport",
+     "name": "Ignite I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIgniteSupportTwo",
+     "name": "Ignite II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIgniteSupportThree",
+     "name": "Ignite III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemImmolateSupport",
+     "name": "Immolate"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemImpaleSupport",
+     "name": "Impale"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIncisionSupport",
+     "name": "Incision"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemInevitableCriticalsSupport",
+     "name": "Inexorable Critical I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemInevitableCriticalsSupportTwo",
+     "name": "Inexorable Critical II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargeInhibitionSupport",
+     "name": "Inhibitor"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemInnervateSupport",
+     "name": "Innervate"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemKaomsMadnessSupport",
+     "name": "Kaom's Madness"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemKnockbackSupport",
+     "name": "Knockback"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLastingShockSupport",
+     "name": "Lasting Shock"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLifeFlaskSupport",
+     "name": "Life Bounty"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLifeOnCullSupport",
+     "name": "Life Drain"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLifeLeechSupport",
+     "name": "Life Leech I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLifeLeechSupportTwo",
+     "name": "Life Leech II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLifeLeechSupportThree",
+     "name": "Life Leech III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodMagicSupport",
+     "name": "Lifetap"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLightningExposureSupport",
+     "name": "Lightning Exposure"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLightningMasterySupport",
+     "name": "Lightning Mastery"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLightningPenetrationSupport",
+     "name": "Lightning Penetration"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLivingLightningSupport",
+     "name": "Living Lightning"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLivingLightningSupportTwo",
+     "name": "Living Lightning II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemLockdownSupport",
+     "name": "Lockdown"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFarCombatSupport",
+     "name": "Longshot I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemFarCombatSupportTwo",
+     "name": "Longshot II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMagnifiedAreaSupport",
+     "name": "Magnified Area I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMaimSupport",
+     "name": "Maim"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMaladySupport",
+     "name": "Malady"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemManaFlaskSupport",
+     "name": "Mana Bounty"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemManaLeechSupport",
+     "name": "Mana Leech"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMedvedsFellingSupport",
+     "name": "Medved's Felling"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMinionPactSupport",
+     "name": "Minion Pact I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMinionPactSupportTwo",
+     "name": "Minion Pact II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMobilitySupport",
+     "name": "Mobility"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMomentumSupport",
+     "name": "Momentum"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemMorrigansInsightSupport",
+     "name": "Morrigan's Insight"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemNeuralOverload",
+     "name": "Neural Overload"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemOisinsOathSupport",
+     "name": "Oisin's Oath"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemOlrothsHubrisSupport",
+     "name": "Olroth's Hubris"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemOverchargeSupport",
+     "name": "Overcharge"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemOverextendSupport",
+     "name": "Overextend"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemOverreachSupport",
+     "name": "Overreach"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPinSupport",
+     "name": "Pin I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPinSupportTwo",
+     "name": "Pin II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPinSupportThree",
+     "name": "Pin III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPoisonSupport",
+     "name": "Poison I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPoisonSupportTwo",
+     "name": "Poison II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPoisonSupportThree",
+     "name": "Poison III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPotentExposureSupport",
+     "name": "Potent Exposure"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPracticalMagicSupport",
+     "name": "Practical Magic I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPracticalMagicSupportTwo",
+     "name": "Practical Magic II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemProfanitySupport",
+     "name": "Profanity I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemProfanitySupportTwo",
+     "name": "Profanity II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPrototypeSeventeenSupport",
+     "name": "Prototype Seventeen"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPunchThroughSupport",
+     "name": "Punch Through"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPursuitSupport",
+     "name": "Pursuit I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPursuitSupportTwo",
+     "name": "Pursuit II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemPursuitSupportThree",
+     "name": "Pursuit III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemQuillburstSupport",
+     "name": "Quill Burst"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRageSupport",
+     "name": "Rage I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRageSupportTwo",
+     "name": "Rage II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRageSupportThree",
+     "name": "Rage III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRageforgedSupport",
+     "name": "Rageforged I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRageforgedSupportTwo",
+     "name": "Rageforged II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRakiatasFlowSupport",
+     "name": "Rakiata's Flow"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRapidAttacksSupport",
+     "name": "Rapid Attacks I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRapidAttacksSupportTwo",
+     "name": "Rapid Attacks II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRapidAttacksSupportThree",
+     "name": "Rapid Attacks III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRelentlessRageSupport",
+     "name": "Relentless Rage"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRetaliateSupport",
+     "name": "Retaliate I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRetaliateSupportTwo",
+     "name": "Retaliate II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRigwaldsFerocitySupport",
+     "name": "Rigwald's Ferocity"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRipSupport",
+     "name": "Rip"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemTempestuousTempoSupport",
+     "name": "Rising Tempest"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRuneforgedBladesSupport",
+     "name": "Runeforged Blades"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRunicExtractionSupport",
+     "name": "Runic Extraction"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRunicInfusionSupport",
+     "name": "Runic Infusion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRuptureSupport",
+     "name": "Rupture"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRustedSpikesSupport",
+     "name": "Rusted Spikes"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemRuthlessSupport",
+     "name": "Ruthless"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemScouringFlame",
+     "name": "Scouring Flame"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeadlyIgnitesSupport",
+     "name": "Searing Flame I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemDeadlyIgnitesSupportTwo",
+     "name": "Searing Flame II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemShockSupport",
+     "name": "Shock"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemShockConductionSupport",
+     "name": "Shock Conduction"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemShockConductionSupportTwo",
+     "name": "Shock Conduction II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemEnergyShieldOnShockKillSupport",
+     "name": "Shock Siphon"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemSlowPotencySupport",
+     "name": "Slow Potency"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemManaOnCullSupport",
+     "name": "Soul Drain"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemSparSupport",
+     "name": "Spar"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStaticShocksSupport",
+     "name": "Static Shocks"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStoicismSupport",
+     "name": "Stoicism I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStoicismSupportTwo",
+     "name": "Stoicism II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStormfireSupport",
+     "name": "Stormfire"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStunSupport",
+     "name": "Stun I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStunSupportTwo",
+     "name": "Stun II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemStunSupportThree",
+     "name": "Stun III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIncreasedCriticalDamageSupport",
+     "name": "Supercritical"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemSwiftAfflictionSupport",
+     "name": "Swift Affliction I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemSwiftAfflictionSupportTwo",
+     "name": "Swift Affliction II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemSwiftAfflictionSupportThree",
+     "name": "Swift Affliction III"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemTacatisIreSupport",
+     "name": "Tacati's Ire"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemTearSupport",
+     "name": "Tear"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemThrillOfTheKillSupport",
+     "name": "Thrill of the Kill"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemThrillOfTheKillSupportTwo",
+     "name": "Thrill of the Kill II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemTulsStillnessSupport",
+     "name": "Tul's Stillness"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUhtredAugurySupport",
+     "name": "Uhtred's Augury"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUhtredExodusSupport",
+     "name": "Uhtred's Exodus"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUhtredOmenSupport",
+     "name": "Uhtred's Omen"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUndermineSupport",
+     "name": "Undermine"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUnerringPowerSupport",
+     "name": "Unerring Power"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUntouchableSupport",
+     "name": "Untouchable"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUpheavalSupport",
+     "name": "Upheaval I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUpheavalSupportTwo",
+     "name": "Upheaval II"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUruksSmeltingSupport",
+     "name": "Uruk's Smelting"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemUulNetolsEmbraceSupport",
+     "name": "Uul-Netol's Embrace"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemVarashtasBlessingSupport",
+     "name": "Varashta's Blessing"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemVerglasSupport",
+     "name": "Verglas"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemVolatilitySupport",
+     "name": "Volatility"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemVoranasSiegeSupport",
+     "name": "Vorana's Siege"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemWildfireSupport",
+     "name": "Wildfire"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemKnockbackWaveSupport",
+     "name": "Wind Wave"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemWitheringTouchSupport",
+     "name": "Withering Touch"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemXophsPyreSupport",
+     "name": "Xoph's Pyre"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemZerphisLegacySupport",
+     "name": "Zerphi's Infamy"
+    }
+   ],
+   "pob_version": "0.23.1",
+   "engine": "native-luajit",
+   "pob_commit": "5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1",
+   "contract_version": 1
+  },
+  "compare": {
+   "engine": "native-luajit",
+   "contract_version": 1,
+   "pob_commit": "5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1",
+   "pob_version": "0.23.1",
+   "baselines": {
+    "boss": {
+     "CombinedDPS": 2871.5904783883,
+     "FullDPS": 7701.8838128113
+    },
+    "mapping": {
+     "CombinedDPS": 2871.5904783883,
+     "FullDPS": 7701.8838128113
+    }
+   },
+   "results": [
+    {
+     "index": 1,
+     "name": "Lightning Penetration",
+     "profiles": {
+      "boss": {
+       "stats": {
+        "CombinedDPS": 3478.231872146,
+        "FullDPS": 8308.5252065689
+       },
+       "delta": {
+        "CombinedDPS": 606.64139375763,
+        "FullDPS": 606.64139375763
+       }
+      },
+      "mapping": {
+       "stats": {
+        "CombinedDPS": 3478.231872146,
+        "FullDPS": 8308.5252065689
+       },
+       "delta": {
+        "CombinedDPS": 606.64139375763,
+        "FullDPS": 606.64139375763
+       }
+      }
+     }
+    },
+    {
+     "index": 2,
+     "name": "Concentrated Area",
+     "profiles": {
+      "boss": {
+       "stats": {
+        "CombinedDPS": 3102.4303160393,
+        "FullDPS": 7932.7236504622
+       },
+       "delta": {
+        "CombinedDPS": 230.83983765096,
+        "FullDPS": 230.83983765096
+       }
+      },
+      "mapping": {
+       "stats": {
+        "CombinedDPS": 3102.4303160393,
+        "FullDPS": 7932.7236504622
+       },
+       "delta": {
+        "CombinedDPS": 230.83983765096,
+        "FullDPS": 230.83983765096
+       }
+      }
+     }
+    },
+    {
+     "index": 3,
+     "name": "Rapid Attacks II",
+     "profiles": {
+      "boss": {
+       "stats": {
+        "CombinedDPS": 2925.2325790302,
+        "FullDPS": 7755.5259134532
+       },
+       "delta": {
+        "CombinedDPS": 53.642100641881,
+        "FullDPS": 53.64210064188
+       }
+      },
+      "mapping": {
+       "stats": {
+        "CombinedDPS": 2925.2325790302,
+        "FullDPS": 7755.5259134532
+       },
+       "delta": {
+        "CombinedDPS": 53.642100641881,
+        "FullDPS": 53.64210064188
+       }
+      }
+     }
+    },
+    {
+     "index": 4,
+     "name": "Supercritical",
+     "profiles": {
+      "boss": {
+       "stats": {
+        "CombinedDPS": 2880.3330012973,
+        "FullDPS": 7710.6263357203
+       },
+       "delta": {
+        "CombinedDPS": 8.7425229090227,
+        "FullDPS": 8.7425229090222
+       }
+      },
+      "mapping": {
+       "stats": {
+        "CombinedDPS": 2880.3330012973,
+        "FullDPS": 7710.6263357203
+       },
+       "delta": {
+        "CombinedDPS": 8.7425229090227,
+        "FullDPS": 8.7425229090222
+       }
+      }
+     }
+    },
+    {
+     "index": 5,
+     "name": "Elemental Armament II",
+     "profiles": {
+      "boss": {
+       "stats": {
+        "CombinedDPS": 2847.8626533391,
+        "FullDPS": 7678.1559877621
+       },
+       "delta": {
+        "CombinedDPS": -23.72782504919,
+        "FullDPS": -23.727825049191
+       }
+      },
+      "mapping": {
+       "stats": {
+        "CombinedDPS": 2847.8626533391,
+        "FullDPS": 7678.1559877621
+       },
+       "delta": {
+        "CombinedDPS": -23.72782504919,
+        "FullDPS": -23.727825049191
+       }
+      }
+     }
+    }
+   ]
+  },
+  "/autoconfig/plan": {
+   "pob2_commit": null,
+   "profiles": [
+    {
+     "id": "baseline",
+     "title": "AutoConfig — Baseline",
+     "conflicts": [
+      {
+       "var": "ConcPathBypassCD",
+       "label": "Bypass CD?"
+      },
+      {
+       "var": "FlickerStrikeBypassCD",
+       "label": "Bypass CD?"
+      },
+      {
+       "var": "VigilantStrikeBypassCD",
+       "label": "Bypass CD?"
+      },
+      {
+       "var": "companionInPresence",
+       "label": "Is a Companion in your Presence?"
+      },
+      {
+       "var": "conditionChampionIntimidate",
+       "label": "Is Champion's Intimidate active?"
+      },
+      {
+       "var": "conditionEnemyShocked",
+       "label": "Is the enemy Shocked?"
+      },
+      {
+       "var": "inDemonForm",
+       "label": "Are you in Demon Form?"
+      },
+      {
+       "var": "raiseSpectreEnableBuffs",
+       "label": "Enable buffs:"
+      },
+      {
+       "var": "raiseSpectreEnableCurses",
+       "label": "Enable curses:"
+      },
+      {
+       "var": "summonCompanionEnableBuffs",
+       "label": "Enable buffs:"
+      },
+      {
+       "var": "summonCompanionEnableCurses",
+       "label": "Enable curses:"
+      },
+      {
+       "var": "summonElementalRelicEnableAngerAura",
+       "label": "Enable Anger Aura:"
+      },
+      {
+       "var": "summonElementalRelicEnableHatredAura",
+       "label": "Enable Hatred Aura:"
+      },
+      {
+       "var": "summonElementalRelicEnableWrathAura",
+       "label": "Enable Wrath Aura:"
+      },
+      {
+       "var": "targetBrandedEnemy",
+       "label": "Skill is targeting the Branded enemy"
+      },
+      {
+       "var": "usePowerCharges",
+       "label": "Do you use Power Charges?"
+      }
+     ],
+     "decisions": {
+      "ChanceToIgnoreEnemyPhysicalDamageReductionMode": {
+       "status": "disable",
+       "imported_value": "AVERAGE",
+       "label": "Chance To Ignore PDR Mode:",
+       "var": "ChanceToIgnoreEnemyPhysicalDamageReductionMode"
+      },
+      "ConcPathBypassCD": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "ConcPathBypassCD"
+      },
+      "FlickerStrikeBypassCD": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "FlickerStrikeBypassCD"
+      },
+      "GamblesprintMovementSpeed": {
+       "status": "disable",
+       "imported_value": 20,
+       "label": "Gamblesprint Movement Speed",
+       "var": "GamblesprintMovementSpeed"
+      },
+      "SecondsSinceInevitableCrit": {
+       "status": "disable",
+       "imported_value": 10,
+       "label": "# of seconds since Inevitable Crit:",
+       "var": "SecondsSinceInevitableCrit"
+      },
+      "VigilantStrikeBypassCD": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "VigilantStrikeBypassCD"
+      },
+      "companionInPresence": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Is a Companion in your Presence?",
+       "var": "companionInPresence"
+      },
+      "conditionChampionIntimidate": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Is Champion's Intimidate active?",
+       "var": "conditionChampionIntimidate"
+      },
+      "conditionEnemyShocked": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Is the enemy Shocked?",
+       "var": "conditionEnemyShocked"
+      },
+      "doomBlastSource": {
+       "status": "disable",
+       "imported_value": "vixen",
+       "label": "Doom Blast Trigger Source:",
+       "var": "doomBlastSource"
+      },
+      "elementalConfluxElement": {
+       "status": "disable",
+       "imported_value": 1,
+       "label": "Elemental Conflux Element:",
+       "var": "elementalConfluxElement"
+      },
+      "enemyIsBoss": {
+       "status": "set-value",
+       "value": "None",
+       "imported_value": "Pinnacle",
+       "label": "Is the enemy a Boss?",
+       "var": "enemyIsBoss"
+      },
+      "enemySizePreset": {
+       "status": "disable",
+       "imported_value": "Medium",
+       "label": "Enemy size preset:",
+       "var": "enemySizePreset"
+      },
+      "inDemonForm": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Are you in Demon Form?",
+       "var": "inDemonForm"
+      },
+      "multiplierCurrentManaPercentage": {
+       "status": "disable",
+       "imported_value": 100,
+       "label": "Current Mana %:",
+       "var": "multiplierCurrentManaPercentage"
+      },
+      "multiplierPowerCharges": {
+       "status": "disable",
+       "imported_value": 5,
+       "label": "multiplierPowerCharges",
+       "var": "multiplierPowerCharges"
+      },
+      "presetBossSkills": {
+       "status": "disable",
+       "imported_value": "None",
+       "label": "Boss Skill Preset",
+       "var": "presetBossSkills"
+      },
+      "purpleFlameStacks": {
+       "status": "disable",
+       "imported_value": 10,
+       "label": "Purple Flames collected:",
+       "var": "purpleFlameStacks"
+      },
+      "questAct 1ClearfellBeira": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Clearfell",
+       "var": "questAct 1ClearfellBeira"
+      },
+      "questAct 1FreythornKing In The Mists": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Freythorn",
+       "var": "questAct 1FreythornKing In The Mists"
+      },
+      "questAct 1Ogham ManorCandlemass": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Ogham Manor",
+       "var": "questAct 1Ogham ManorCandlemass"
+      },
+      "questAct 2Spires of DesharSisters of Garukhan Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 2: Spires of Deshar",
+       "var": "questAct 2Spires of DesharSisters of Garukhan Shrine"
+      },
+      "questAct 2Valley of the TitansMedallion": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 2: Valley of the Titans",
+       "var": "questAct 2Valley of the TitansMedallion"
+      },
+      "questAct 3Azak BogIgnagduk": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Azak Bog",
+       "var": "questAct 3Azak BogIgnagduk"
+      },
+      "questAct 3Jiquani's MachinariumBlackjaw": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Jiquani's Machinarium",
+       "var": "questAct 3Jiquani's MachinariumBlackjaw"
+      },
+      "questAct 3Venom CryptsVenom Draught": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 3: Venom Crypts",
+       "var": "questAct 3Venom CryptsVenom Draught"
+      },
+      "questAct 4Abandoned PrisonGoddess of Justice": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Abandoned Prison",
+       "var": "questAct 4Abandoned PrisonGoddess of Justice"
+      },
+      "questAct 4Eye of HinekoraSilent Hall": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraSilent Hall"
+      },
+      "questAct 4Eye of HinekoraTribal Medicine": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraTribal Medicine"
+      },
+      "questAct 4Halls Of The DeadNgamahu's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadNgamahu's Test"
+      },
+      "questAct 4Halls Of The DeadTasalio's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTasalio's Test"
+      },
+      "questAct 4Halls Of The DeadTawhoa's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTawhoa's Test"
+      },
+      "questAct1VenomCrypt": {
+       "status": "already-native",
+       "value": "Stun Threshold",
+       "imported_value": "Stun Threshold",
+       "label": "questAct1VenomCrypt",
+       "var": "questAct1VenomCrypt"
+      },
+      "questAct2ValleyOfTheTitans": {
+       "status": "already-native",
+       "value": "30% increased Charm Charges gained",
+       "imported_value": "30% increased Charm Charges gained",
+       "label": "questAct2ValleyOfTheTitans",
+       "var": "questAct2ValleyOfTheTitans"
+      },
+      "questAct3SunTemple": {
+       "status": "already-native",
+       "value": "+10% Lightning Resistance",
+       "imported_value": "+10% Lightning Resistance",
+       "label": "questAct3SunTemple",
+       "var": "questAct3SunTemple"
+      },
+      "questInterlude 2Khari CrossingMolten Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 2: Khari Crossing",
+       "var": "questInterlude 2Khari CrossingMolten Shrine"
+      },
+      "questInterlude 2QimahSeven Pillars": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Interlude 2: Qimah",
+       "var": "questInterlude 2QimahSeven Pillars"
+      },
+      "questInterlude 3Kriar VillageLythara": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 3: Kriar Village",
+       "var": "questInterlude 3Kriar VillageLythara"
+      },
+      "raiseSpectreEnableBuffs": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "raiseSpectreEnableBuffs"
+      },
+      "raiseSpectreEnableCurses": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "raiseSpectreEnableCurses"
+      },
+      "repeatMode": {
+       "status": "disable",
+       "imported_value": "AVERAGE",
+       "label": "Repeat Mode:",
+       "var": "repeatMode"
+      },
+      "resistancePenalty": {
+       "status": "already-native",
+       "value": -60,
+       "imported_value": -60,
+       "label": "Elemental Resistance penalty:",
+       "var": "resistancePenalty"
+      },
+      "resourceGainMode": {
+       "status": "disable",
+       "imported_value": "AVERAGE",
+       "label": "Resource gain calculation mode:",
+       "var": "resourceGainMode"
+      },
+      "summonCompanionEnableBuffs": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "summonCompanionEnableBuffs"
+      },
+      "summonCompanionEnableCurses": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "summonCompanionEnableCurses"
+      },
+      "summonElementalRelicEnableAngerAura": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable Anger Aura:",
+       "var": "summonElementalRelicEnableAngerAura"
+      },
+      "summonElementalRelicEnableHatredAura": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable Hatred Aura:",
+       "var": "summonElementalRelicEnableHatredAura"
+      },
+      "summonElementalRelicEnableWrathAura": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Enable Wrath Aura:",
+       "var": "summonElementalRelicEnableWrathAura"
+      },
+      "targetBrandedEnemy": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Skill is targeting the Branded enemy",
+       "var": "targetBrandedEnemy"
+      },
+      "touchedDebuffsCount": {
+       "status": "disable",
+       "imported_value": 10,
+       "label": "Glorious Madness Stacks",
+       "var": "touchedDebuffsCount"
+      },
+      "usePowerCharges": {
+       "status": "disable",
+       "imported_value": true,
+       "label": "Do you use Power Charges?",
+       "var": "usePowerCharges"
+      }
+     }
+    },
+    {
+     "id": "mapping",
+     "title": "AutoConfig — Mapping",
+     "conflicts": [
+      {
+       "var": "usePowerCharges",
+       "label": "Do you use Power Charges?"
+      }
+     ],
+     "decisions": {
+      "ChanceToIgnoreEnemyPhysicalDamageReductionMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Chance To Ignore PDR Mode:",
+       "var": "ChanceToIgnoreEnemyPhysicalDamageReductionMode"
+      },
+      "ConcPathBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "ConcPathBypassCD"
+      },
+      "FlickerStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "FlickerStrikeBypassCD"
+      },
+      "GamblesprintMovementSpeed": {
+       "status": "unknown",
+       "imported_value": 20,
+       "label": "Gamblesprint Movement Speed",
+       "var": "GamblesprintMovementSpeed"
+      },
+      "SecondsSinceInevitableCrit": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "# of seconds since Inevitable Crit:",
+       "var": "SecondsSinceInevitableCrit"
+      },
+      "VigilantStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "VigilantStrikeBypassCD"
+      },
+      "companionInPresence": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is a Companion in your Presence?",
+       "var": "companionInPresence"
+      },
+      "conditionChampionIntimidate": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is Champion's Intimidate active?",
+       "var": "conditionChampionIntimidate"
+      },
+      "conditionEnemyChilled": {
+       "status": "disable",
+       "value": false,
+       "label": "Is the enemy Chilled?",
+       "var": "conditionEnemyChilled"
+      },
+      "conditionEnemyIgnited": {
+       "status": "disable",
+       "value": false,
+       "label": "Is the enemy Ignited?",
+       "var": "conditionEnemyIgnited"
+      },
+      "conditionEnemyShocked": {
+       "status": "conditional",
+       "imported_value": true,
+       "label": "Is the enemy Shocked?",
+       "var": "conditionEnemyShocked"
+      },
+      "conditionFrozenEnemyRecently": {
+       "status": "enable",
+       "value": true,
+       "label": "Have you Frozen an enemy Recently?",
+       "var": "conditionFrozenEnemyRecently"
+      },
+      "conditionKilledShockedLast3Seconds": {
+       "status": "enable",
+       "value": true,
+       "label": "Killed a Shocked enemy in the last 3 Seconds?",
+       "var": "conditionKilledShockedLast3Seconds"
+      },
+      "doomBlastSource": {
+       "status": "unknown",
+       "imported_value": "vixen",
+       "label": "Doom Blast Trigger Source:",
+       "var": "doomBlastSource"
+      },
+      "elementalConfluxElement": {
+       "status": "unknown",
+       "imported_value": 1,
+       "label": "Elemental Conflux Element:",
+       "var": "elementalConfluxElement"
+      },
+      "enemyIsBoss": {
+       "status": "set-value",
+       "value": "None",
+       "imported_value": "Pinnacle",
+       "label": "Is the enemy a Boss?",
+       "var": "enemyIsBoss"
+      },
+      "enemySizePreset": {
+       "status": "unknown",
+       "imported_value": "Medium",
+       "label": "Enemy size preset:",
+       "var": "enemySizePreset"
+      },
+      "inDemonForm": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Are you in Demon Form?",
+       "var": "inDemonForm"
+      },
+      "multiplierCombo": {
+       "status": "set-value",
+       "value": 10,
+       "label": "Combo:",
+       "var": "multiplierCombo"
+      },
+      "multiplierCurrentManaPercentage": {
+       "status": "unknown",
+       "imported_value": 100,
+       "label": "Current Mana %:",
+       "var": "multiplierCurrentManaPercentage"
+      },
+      "purpleFlameStacks": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Purple Flames collected:",
+       "var": "purpleFlameStacks"
+      },
+      "questAct 1ClearfellBeira": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Clearfell",
+       "var": "questAct 1ClearfellBeira"
+      },
+      "questAct 1FreythornKing In The Mists": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Freythorn",
+       "var": "questAct 1FreythornKing In The Mists"
+      },
+      "questAct 1Ogham ManorCandlemass": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Ogham Manor",
+       "var": "questAct 1Ogham ManorCandlemass"
+      },
+      "questAct 2Spires of DesharSisters of Garukhan Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 2: Spires of Deshar",
+       "var": "questAct 2Spires of DesharSisters of Garukhan Shrine"
+      },
+      "questAct 2Valley of the TitansMedallion": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 2: Valley of the Titans",
+       "var": "questAct 2Valley of the TitansMedallion"
+      },
+      "questAct 3Azak BogIgnagduk": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Azak Bog",
+       "var": "questAct 3Azak BogIgnagduk"
+      },
+      "questAct 3Jiquani's MachinariumBlackjaw": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Jiquani's Machinarium",
+       "var": "questAct 3Jiquani's MachinariumBlackjaw"
+      },
+      "questAct 3Venom CryptsVenom Draught": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 3: Venom Crypts",
+       "var": "questAct 3Venom CryptsVenom Draught"
+      },
+      "questAct 4Abandoned PrisonGoddess of Justice": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Abandoned Prison",
+       "var": "questAct 4Abandoned PrisonGoddess of Justice"
+      },
+      "questAct 4Eye of HinekoraSilent Hall": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraSilent Hall"
+      },
+      "questAct 4Eye of HinekoraTribal Medicine": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraTribal Medicine"
+      },
+      "questAct 4Halls Of The DeadNgamahu's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadNgamahu's Test"
+      },
+      "questAct 4Halls Of The DeadTasalio's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTasalio's Test"
+      },
+      "questAct 4Halls Of The DeadTawhoa's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTawhoa's Test"
+      },
+      "questAct1VenomCrypt": {
+       "status": "already-native",
+       "value": "Stun Threshold",
+       "imported_value": "Stun Threshold",
+       "label": "questAct1VenomCrypt",
+       "var": "questAct1VenomCrypt"
+      },
+      "questAct2ValleyOfTheTitans": {
+       "status": "already-native",
+       "value": "30% increased Charm Charges gained",
+       "imported_value": "30% increased Charm Charges gained",
+       "label": "questAct2ValleyOfTheTitans",
+       "var": "questAct2ValleyOfTheTitans"
+      },
+      "questAct3SunTemple": {
+       "status": "already-native",
+       "value": "+10% Lightning Resistance",
+       "imported_value": "+10% Lightning Resistance",
+       "label": "questAct3SunTemple",
+       "var": "questAct3SunTemple"
+      },
+      "questInterlude 2Khari CrossingMolten Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 2: Khari Crossing",
+       "var": "questInterlude 2Khari CrossingMolten Shrine"
+      },
+      "questInterlude 2QimahSeven Pillars": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Interlude 2: Qimah",
+       "var": "questInterlude 2QimahSeven Pillars"
+      },
+      "questInterlude 3Kriar VillageLythara": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 3: Kriar Village",
+       "var": "questInterlude 3Kriar VillageLythara"
+      },
+      "raiseSpectreEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "raiseSpectreEnableBuffs"
+      },
+      "raiseSpectreEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "raiseSpectreEnableCurses"
+      },
+      "repeatMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Repeat Mode:",
+       "var": "repeatMode"
+      },
+      "resistancePenalty": {
+       "status": "already-native",
+       "value": -60,
+       "imported_value": -60,
+       "label": "Elemental Resistance penalty:",
+       "var": "resistancePenalty"
+      },
+      "resourceGainMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Resource gain calculation mode:",
+       "var": "resourceGainMode"
+      },
+      "summonCompanionEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "summonCompanionEnableBuffs"
+      },
+      "summonCompanionEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "summonCompanionEnableCurses"
+      },
+      "summonElementalRelicEnableAngerAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Anger Aura:",
+       "var": "summonElementalRelicEnableAngerAura"
+      },
+      "summonElementalRelicEnableHatredAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Hatred Aura:",
+       "var": "summonElementalRelicEnableHatredAura"
+      },
+      "summonElementalRelicEnableWrathAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Wrath Aura:",
+       "var": "summonElementalRelicEnableWrathAura"
+      },
+      "targetBrandedEnemy": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Skill is targeting the Branded enemy",
+       "var": "targetBrandedEnemy"
+      },
+      "touchedDebuffsCount": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Glorious Madness Stacks",
+       "var": "touchedDebuffsCount"
+      },
+      "usePowerCharges": {
+       "status": "disable",
+       "value": false,
+       "imported_value": true,
+       "label": "Do you use Power Charges?",
+       "var": "usePowerCharges"
+      }
+     }
+    },
+    {
+     "id": "sustained_boss",
+     "title": "AutoConfig — Sustained Boss",
+     "conflicts": [
+      {
+       "var": "usePowerCharges",
+       "label": "Do you use Power Charges?"
+      }
+     ],
+     "decisions": {
+      "ChanceToIgnoreEnemyPhysicalDamageReductionMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Chance To Ignore PDR Mode:",
+       "var": "ChanceToIgnoreEnemyPhysicalDamageReductionMode"
+      },
+      "ConcPathBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "ConcPathBypassCD"
+      },
+      "FlickerStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "FlickerStrikeBypassCD"
+      },
+      "GamblesprintMovementSpeed": {
+       "status": "unknown",
+       "imported_value": 20,
+       "label": "Gamblesprint Movement Speed",
+       "var": "GamblesprintMovementSpeed"
+      },
+      "SecondsSinceInevitableCrit": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "# of seconds since Inevitable Crit:",
+       "var": "SecondsSinceInevitableCrit"
+      },
+      "VigilantStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "VigilantStrikeBypassCD"
+      },
+      "companionInPresence": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is a Companion in your Presence?",
+       "var": "companionInPresence"
+      },
+      "conditionChampionIntimidate": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is Champion's Intimidate active?",
+       "var": "conditionChampionIntimidate"
+      },
+      "conditionEnemyChilled": {
+       "status": "disable",
+       "value": false,
+       "label": "Is the enemy Chilled?",
+       "var": "conditionEnemyChilled"
+      },
+      "conditionEnemyIgnited": {
+       "status": "disable",
+       "value": false,
+       "label": "Is the enemy Ignited?",
+       "var": "conditionEnemyIgnited"
+      },
+      "conditionEnemyShocked": {
+       "status": "conditional",
+       "imported_value": true,
+       "label": "Is the enemy Shocked?",
+       "var": "conditionEnemyShocked"
+      },
+      "conditionFrozenEnemyRecently": {
+       "status": "conditional",
+       "label": "Have you Frozen an enemy Recently?",
+       "var": "conditionFrozenEnemyRecently"
+      },
+      "doomBlastSource": {
+       "status": "unknown",
+       "imported_value": "vixen",
+       "label": "Doom Blast Trigger Source:",
+       "var": "doomBlastSource"
+      },
+      "elementalConfluxElement": {
+       "status": "unknown",
+       "imported_value": 1,
+       "label": "Elemental Conflux Element:",
+       "var": "elementalConfluxElement"
+      },
+      "enemyIsBoss": {
+       "status": "set-value",
+       "value": "Pinnacle",
+       "imported_value": "Pinnacle",
+       "label": "Is the enemy a Boss?",
+       "var": "enemyIsBoss"
+      },
+      "enemySizePreset": {
+       "status": "unknown",
+       "imported_value": "Medium",
+       "label": "Enemy size preset:",
+       "var": "enemySizePreset"
+      },
+      "inDemonForm": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Are you in Demon Form?",
+       "var": "inDemonForm"
+      },
+      "multiplierCombo": {
+       "status": "set-value",
+       "value": 10,
+       "label": "Combo:",
+       "var": "multiplierCombo"
+      },
+      "multiplierCurrentManaPercentage": {
+       "status": "unknown",
+       "imported_value": 100,
+       "label": "Current Mana %:",
+       "var": "multiplierCurrentManaPercentage"
+      },
+      "purpleFlameStacks": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Purple Flames collected:",
+       "var": "purpleFlameStacks"
+      },
+      "questAct 1ClearfellBeira": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Clearfell",
+       "var": "questAct 1ClearfellBeira"
+      },
+      "questAct 1FreythornKing In The Mists": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Freythorn",
+       "var": "questAct 1FreythornKing In The Mists"
+      },
+      "questAct 1Ogham ManorCandlemass": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Ogham Manor",
+       "var": "questAct 1Ogham ManorCandlemass"
+      },
+      "questAct 2Spires of DesharSisters of Garukhan Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 2: Spires of Deshar",
+       "var": "questAct 2Spires of DesharSisters of Garukhan Shrine"
+      },
+      "questAct 2Valley of the TitansMedallion": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 2: Valley of the Titans",
+       "var": "questAct 2Valley of the TitansMedallion"
+      },
+      "questAct 3Azak BogIgnagduk": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Azak Bog",
+       "var": "questAct 3Azak BogIgnagduk"
+      },
+      "questAct 3Jiquani's MachinariumBlackjaw": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Jiquani's Machinarium",
+       "var": "questAct 3Jiquani's MachinariumBlackjaw"
+      },
+      "questAct 3Venom CryptsVenom Draught": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 3: Venom Crypts",
+       "var": "questAct 3Venom CryptsVenom Draught"
+      },
+      "questAct 4Abandoned PrisonGoddess of Justice": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Abandoned Prison",
+       "var": "questAct 4Abandoned PrisonGoddess of Justice"
+      },
+      "questAct 4Eye of HinekoraSilent Hall": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraSilent Hall"
+      },
+      "questAct 4Eye of HinekoraTribal Medicine": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraTribal Medicine"
+      },
+      "questAct 4Halls Of The DeadNgamahu's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadNgamahu's Test"
+      },
+      "questAct 4Halls Of The DeadTasalio's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTasalio's Test"
+      },
+      "questAct 4Halls Of The DeadTawhoa's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTawhoa's Test"
+      },
+      "questAct1VenomCrypt": {
+       "status": "already-native",
+       "value": "Stun Threshold",
+       "imported_value": "Stun Threshold",
+       "label": "questAct1VenomCrypt",
+       "var": "questAct1VenomCrypt"
+      },
+      "questAct2ValleyOfTheTitans": {
+       "status": "already-native",
+       "value": "30% increased Charm Charges gained",
+       "imported_value": "30% increased Charm Charges gained",
+       "label": "questAct2ValleyOfTheTitans",
+       "var": "questAct2ValleyOfTheTitans"
+      },
+      "questAct3SunTemple": {
+       "status": "already-native",
+       "value": "+10% Lightning Resistance",
+       "imported_value": "+10% Lightning Resistance",
+       "label": "questAct3SunTemple",
+       "var": "questAct3SunTemple"
+      },
+      "questInterlude 2Khari CrossingMolten Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 2: Khari Crossing",
+       "var": "questInterlude 2Khari CrossingMolten Shrine"
+      },
+      "questInterlude 2QimahSeven Pillars": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Interlude 2: Qimah",
+       "var": "questInterlude 2QimahSeven Pillars"
+      },
+      "questInterlude 3Kriar VillageLythara": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 3: Kriar Village",
+       "var": "questInterlude 3Kriar VillageLythara"
+      },
+      "raiseSpectreEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "raiseSpectreEnableBuffs"
+      },
+      "raiseSpectreEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "raiseSpectreEnableCurses"
+      },
+      "repeatMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Repeat Mode:",
+       "var": "repeatMode"
+      },
+      "resistancePenalty": {
+       "status": "already-native",
+       "value": -60,
+       "imported_value": -60,
+       "label": "Elemental Resistance penalty:",
+       "var": "resistancePenalty"
+      },
+      "resourceGainMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Resource gain calculation mode:",
+       "var": "resourceGainMode"
+      },
+      "summonCompanionEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "summonCompanionEnableBuffs"
+      },
+      "summonCompanionEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "summonCompanionEnableCurses"
+      },
+      "summonElementalRelicEnableAngerAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Anger Aura:",
+       "var": "summonElementalRelicEnableAngerAura"
+      },
+      "summonElementalRelicEnableHatredAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Hatred Aura:",
+       "var": "summonElementalRelicEnableHatredAura"
+      },
+      "summonElementalRelicEnableWrathAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Wrath Aura:",
+       "var": "summonElementalRelicEnableWrathAura"
+      },
+      "targetBrandedEnemy": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Skill is targeting the Branded enemy",
+       "var": "targetBrandedEnemy"
+      },
+      "touchedDebuffsCount": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Glorious Madness Stacks",
+       "var": "touchedDebuffsCount"
+      },
+      "usePowerCharges": {
+       "status": "disable",
+       "value": false,
+       "imported_value": true,
+       "label": "Do you use Power Charges?",
+       "var": "usePowerCharges"
+      }
+     }
+    },
+    {
+     "id": "burst",
+     "title": "AutoConfig — Burst",
+     "conflicts": [
+      {
+       "var": "usePowerCharges",
+       "label": "Do you use Power Charges?"
+      }
+     ],
+     "decisions": {
+      "ChanceToIgnoreEnemyPhysicalDamageReductionMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Chance To Ignore PDR Mode:",
+       "var": "ChanceToIgnoreEnemyPhysicalDamageReductionMode"
+      },
+      "ConcPathBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "ConcPathBypassCD"
+      },
+      "FlickerStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "FlickerStrikeBypassCD"
+      },
+      "GamblesprintMovementSpeed": {
+       "status": "unknown",
+       "imported_value": 20,
+       "label": "Gamblesprint Movement Speed",
+       "var": "GamblesprintMovementSpeed"
+      },
+      "SecondsSinceInevitableCrit": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "# of seconds since Inevitable Crit:",
+       "var": "SecondsSinceInevitableCrit"
+      },
+      "VigilantStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "VigilantStrikeBypassCD"
+      },
+      "companionInPresence": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is a Companion in your Presence?",
+       "var": "companionInPresence"
+      },
+      "conditionChampionIntimidate": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is Champion's Intimidate active?",
+       "var": "conditionChampionIntimidate"
+      },
+      "conditionEnemyChilled": {
+       "status": "disable",
+       "value": false,
+       "label": "Is the enemy Chilled?",
+       "var": "conditionEnemyChilled"
+      },
+      "conditionEnemyIgnited": {
+       "status": "disable",
+       "value": false,
+       "label": "Is the enemy Ignited?",
+       "var": "conditionEnemyIgnited"
+      },
+      "conditionEnemyShocked": {
+       "status": "conditional",
+       "imported_value": true,
+       "label": "Is the enemy Shocked?",
+       "var": "conditionEnemyShocked"
+      },
+      "conditionFrozenEnemyRecently": {
+       "status": "enable",
+       "value": true,
+       "label": "Have you Frozen an enemy Recently?",
+       "var": "conditionFrozenEnemyRecently"
+      },
+      "doomBlastSource": {
+       "status": "unknown",
+       "imported_value": "vixen",
+       "label": "Doom Blast Trigger Source:",
+       "var": "doomBlastSource"
+      },
+      "elementalConfluxElement": {
+       "status": "unknown",
+       "imported_value": 1,
+       "label": "Elemental Conflux Element:",
+       "var": "elementalConfluxElement"
+      },
+      "enemyIsBoss": {
+       "status": "set-value",
+       "value": "Pinnacle",
+       "imported_value": "Pinnacle",
+       "label": "Is the enemy a Boss?",
+       "var": "enemyIsBoss"
+      },
+      "enemySizePreset": {
+       "status": "unknown",
+       "imported_value": "Medium",
+       "label": "Enemy size preset:",
+       "var": "enemySizePreset"
+      },
+      "inDemonForm": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Are you in Demon Form?",
+       "var": "inDemonForm"
+      },
+      "multiplierCombo": {
+       "status": "set-value",
+       "value": 20,
+       "label": "Combo:",
+       "var": "multiplierCombo"
+      },
+      "multiplierCurrentManaPercentage": {
+       "status": "unknown",
+       "imported_value": 100,
+       "label": "Current Mana %:",
+       "var": "multiplierCurrentManaPercentage"
+      },
+      "purpleFlameStacks": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Purple Flames collected:",
+       "var": "purpleFlameStacks"
+      },
+      "questAct 1ClearfellBeira": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Clearfell",
+       "var": "questAct 1ClearfellBeira"
+      },
+      "questAct 1FreythornKing In The Mists": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Freythorn",
+       "var": "questAct 1FreythornKing In The Mists"
+      },
+      "questAct 1Ogham ManorCandlemass": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Ogham Manor",
+       "var": "questAct 1Ogham ManorCandlemass"
+      },
+      "questAct 2Spires of DesharSisters of Garukhan Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 2: Spires of Deshar",
+       "var": "questAct 2Spires of DesharSisters of Garukhan Shrine"
+      },
+      "questAct 2Valley of the TitansMedallion": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 2: Valley of the Titans",
+       "var": "questAct 2Valley of the TitansMedallion"
+      },
+      "questAct 3Azak BogIgnagduk": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Azak Bog",
+       "var": "questAct 3Azak BogIgnagduk"
+      },
+      "questAct 3Jiquani's MachinariumBlackjaw": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Jiquani's Machinarium",
+       "var": "questAct 3Jiquani's MachinariumBlackjaw"
+      },
+      "questAct 3Venom CryptsVenom Draught": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 3: Venom Crypts",
+       "var": "questAct 3Venom CryptsVenom Draught"
+      },
+      "questAct 4Abandoned PrisonGoddess of Justice": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Abandoned Prison",
+       "var": "questAct 4Abandoned PrisonGoddess of Justice"
+      },
+      "questAct 4Eye of HinekoraSilent Hall": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraSilent Hall"
+      },
+      "questAct 4Eye of HinekoraTribal Medicine": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraTribal Medicine"
+      },
+      "questAct 4Halls Of The DeadNgamahu's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadNgamahu's Test"
+      },
+      "questAct 4Halls Of The DeadTasalio's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTasalio's Test"
+      },
+      "questAct 4Halls Of The DeadTawhoa's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTawhoa's Test"
+      },
+      "questAct1VenomCrypt": {
+       "status": "already-native",
+       "value": "Stun Threshold",
+       "imported_value": "Stun Threshold",
+       "label": "questAct1VenomCrypt",
+       "var": "questAct1VenomCrypt"
+      },
+      "questAct2ValleyOfTheTitans": {
+       "status": "already-native",
+       "value": "30% increased Charm Charges gained",
+       "imported_value": "30% increased Charm Charges gained",
+       "label": "questAct2ValleyOfTheTitans",
+       "var": "questAct2ValleyOfTheTitans"
+      },
+      "questAct3SunTemple": {
+       "status": "already-native",
+       "value": "+10% Lightning Resistance",
+       "imported_value": "+10% Lightning Resistance",
+       "label": "questAct3SunTemple",
+       "var": "questAct3SunTemple"
+      },
+      "questInterlude 2Khari CrossingMolten Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 2: Khari Crossing",
+       "var": "questInterlude 2Khari CrossingMolten Shrine"
+      },
+      "questInterlude 2QimahSeven Pillars": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Interlude 2: Qimah",
+       "var": "questInterlude 2QimahSeven Pillars"
+      },
+      "questInterlude 3Kriar VillageLythara": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 3: Kriar Village",
+       "var": "questInterlude 3Kriar VillageLythara"
+      },
+      "raiseSpectreEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "raiseSpectreEnableBuffs"
+      },
+      "raiseSpectreEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "raiseSpectreEnableCurses"
+      },
+      "repeatMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Repeat Mode:",
+       "var": "repeatMode"
+      },
+      "resistancePenalty": {
+       "status": "already-native",
+       "value": -60,
+       "imported_value": -60,
+       "label": "Elemental Resistance penalty:",
+       "var": "resistancePenalty"
+      },
+      "resourceGainMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Resource gain calculation mode:",
+       "var": "resourceGainMode"
+      },
+      "summonCompanionEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "summonCompanionEnableBuffs"
+      },
+      "summonCompanionEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "summonCompanionEnableCurses"
+      },
+      "summonElementalRelicEnableAngerAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Anger Aura:",
+       "var": "summonElementalRelicEnableAngerAura"
+      },
+      "summonElementalRelicEnableHatredAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Hatred Aura:",
+       "var": "summonElementalRelicEnableHatredAura"
+      },
+      "summonElementalRelicEnableWrathAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Wrath Aura:",
+       "var": "summonElementalRelicEnableWrathAura"
+      },
+      "targetBrandedEnemy": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Skill is targeting the Branded enemy",
+       "var": "targetBrandedEnemy"
+      },
+      "touchedDebuffsCount": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Glorious Madness Stacks",
+       "var": "touchedDebuffsCount"
+      },
+      "usePowerCharges": {
+       "status": "disable",
+       "value": false,
+       "imported_value": true,
+       "label": "Do you use Power Charges?",
+       "var": "usePowerCharges"
+      }
+     }
+    },
+    {
+     "id": "defensive",
+     "title": "AutoConfig — Defensive",
+     "conflicts": [],
+     "decisions": {
+      "ChanceToIgnoreEnemyPhysicalDamageReductionMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Chance To Ignore PDR Mode:",
+       "var": "ChanceToIgnoreEnemyPhysicalDamageReductionMode"
+      },
+      "ConcPathBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "ConcPathBypassCD"
+      },
+      "EHPUnluckyWorstOf": {
+       "status": "set-value",
+       "value": 2,
+       "label": "EHP calc unlucky:",
+       "var": "EHPUnluckyWorstOf"
+      },
+      "FlickerStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "FlickerStrikeBypassCD"
+      },
+      "GamblesprintMovementSpeed": {
+       "status": "unknown",
+       "imported_value": 20,
+       "label": "Gamblesprint Movement Speed",
+       "var": "GamblesprintMovementSpeed"
+      },
+      "SecondsSinceInevitableCrit": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "# of seconds since Inevitable Crit:",
+       "var": "SecondsSinceInevitableCrit"
+      },
+      "VigilantStrikeBypassCD": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Bypass CD?",
+       "var": "VigilantStrikeBypassCD"
+      },
+      "companionInPresence": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is a Companion in your Presence?",
+       "var": "companionInPresence"
+      },
+      "conditionChampionIntimidate": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Is Champion's Intimidate active?",
+       "var": "conditionChampionIntimidate"
+      },
+      "doomBlastSource": {
+       "status": "unknown",
+       "imported_value": "vixen",
+       "label": "Doom Blast Trigger Source:",
+       "var": "doomBlastSource"
+      },
+      "elementalConfluxElement": {
+       "status": "unknown",
+       "imported_value": 1,
+       "label": "Elemental Conflux Element:",
+       "var": "elementalConfluxElement"
+      },
+      "enemyIsBoss": {
+       "status": "set-value",
+       "value": "Pinnacle",
+       "imported_value": "Pinnacle",
+       "label": "Is the enemy a Boss?",
+       "var": "enemyIsBoss"
+      },
+      "enemySizePreset": {
+       "status": "unknown",
+       "imported_value": "Medium",
+       "label": "Enemy size preset:",
+       "var": "enemySizePreset"
+      },
+      "inDemonForm": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Are you in Demon Form?",
+       "var": "inDemonForm"
+      },
+      "multiplierCurrentManaPercentage": {
+       "status": "unknown",
+       "imported_value": 100,
+       "label": "Current Mana %:",
+       "var": "multiplierCurrentManaPercentage"
+      },
+      "purpleFlameStacks": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Purple Flames collected:",
+       "var": "purpleFlameStacks"
+      },
+      "questAct 1ClearfellBeira": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Clearfell",
+       "var": "questAct 1ClearfellBeira"
+      },
+      "questAct 1FreythornKing In The Mists": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Freythorn",
+       "var": "questAct 1FreythornKing In The Mists"
+      },
+      "questAct 1Ogham ManorCandlemass": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 1: Ogham Manor",
+       "var": "questAct 1Ogham ManorCandlemass"
+      },
+      "questAct 2Spires of DesharSisters of Garukhan Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 2: Spires of Deshar",
+       "var": "questAct 2Spires of DesharSisters of Garukhan Shrine"
+      },
+      "questAct 2Valley of the TitansMedallion": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 2: Valley of the Titans",
+       "var": "questAct 2Valley of the TitansMedallion"
+      },
+      "questAct 3Azak BogIgnagduk": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Azak Bog",
+       "var": "questAct 3Azak BogIgnagduk"
+      },
+      "questAct 3Jiquani's MachinariumBlackjaw": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 3: Jiquani's Machinarium",
+       "var": "questAct 3Jiquani's MachinariumBlackjaw"
+      },
+      "questAct 3Venom CryptsVenom Draught": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 3: Venom Crypts",
+       "var": "questAct 3Venom CryptsVenom Draught"
+      },
+      "questAct 4Abandoned PrisonGoddess of Justice": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Abandoned Prison",
+       "var": "questAct 4Abandoned PrisonGoddess of Justice"
+      },
+      "questAct 4Eye of HinekoraSilent Hall": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraSilent Hall"
+      },
+      "questAct 4Eye of HinekoraTribal Medicine": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Eye of Hinekora",
+       "var": "questAct 4Eye of HinekoraTribal Medicine"
+      },
+      "questAct 4Halls Of The DeadNgamahu's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadNgamahu's Test"
+      },
+      "questAct 4Halls Of The DeadTasalio's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTasalio's Test"
+      },
+      "questAct 4Halls Of The DeadTawhoa's Test": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Act 4: Halls Of The Dead",
+       "var": "questAct 4Halls Of The DeadTawhoa's Test"
+      },
+      "questAct1VenomCrypt": {
+       "status": "already-native",
+       "value": "Stun Threshold",
+       "imported_value": "Stun Threshold",
+       "label": "questAct1VenomCrypt",
+       "var": "questAct1VenomCrypt"
+      },
+      "questAct2ValleyOfTheTitans": {
+       "status": "already-native",
+       "value": "30% increased Charm Charges gained",
+       "imported_value": "30% increased Charm Charges gained",
+       "label": "questAct2ValleyOfTheTitans",
+       "var": "questAct2ValleyOfTheTitans"
+      },
+      "questAct3SunTemple": {
+       "status": "already-native",
+       "value": "+10% Lightning Resistance",
+       "imported_value": "+10% Lightning Resistance",
+       "label": "questAct3SunTemple",
+       "var": "questAct3SunTemple"
+      },
+      "questInterlude 2Khari CrossingMolten Shrine": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 2: Khari Crossing",
+       "var": "questInterlude 2Khari CrossingMolten Shrine"
+      },
+      "questInterlude 2QimahSeven Pillars": {
+       "status": "already-native",
+       "value": "None",
+       "imported_value": "None",
+       "label": "Interlude 2: Qimah",
+       "var": "questInterlude 2QimahSeven Pillars"
+      },
+      "questInterlude 3Kriar VillageLythara": {
+       "status": "already-native",
+       "value": true,
+       "imported_value": true,
+       "label": "Interlude 3: Kriar Village",
+       "var": "questInterlude 3Kriar VillageLythara"
+      },
+      "raiseSpectreEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "raiseSpectreEnableBuffs"
+      },
+      "raiseSpectreEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "raiseSpectreEnableCurses"
+      },
+      "repeatMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Repeat Mode:",
+       "var": "repeatMode"
+      },
+      "resistancePenalty": {
+       "status": "already-native",
+       "value": -60,
+       "imported_value": -60,
+       "label": "Elemental Resistance penalty:",
+       "var": "resistancePenalty"
+      },
+      "resourceGainMode": {
+       "status": "unknown",
+       "imported_value": "AVERAGE",
+       "label": "Resource gain calculation mode:",
+       "var": "resourceGainMode"
+      },
+      "summonCompanionEnableBuffs": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable buffs:",
+       "var": "summonCompanionEnableBuffs"
+      },
+      "summonCompanionEnableCurses": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable curses:",
+       "var": "summonCompanionEnableCurses"
+      },
+      "summonElementalRelicEnableAngerAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Anger Aura:",
+       "var": "summonElementalRelicEnableAngerAura"
+      },
+      "summonElementalRelicEnableHatredAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Hatred Aura:",
+       "var": "summonElementalRelicEnableHatredAura"
+      },
+      "summonElementalRelicEnableWrathAura": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Enable Wrath Aura:",
+       "var": "summonElementalRelicEnableWrathAura"
+      },
+      "targetBrandedEnemy": {
+       "status": "unknown",
+       "imported_value": true,
+       "label": "Skill is targeting the Branded enemy",
+       "var": "targetBrandedEnemy"
+      },
+      "touchedDebuffsCount": {
+       "status": "unknown",
+       "imported_value": 10,
+       "label": "Glorious Madness Stacks",
+       "var": "touchedDebuffsCount"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "compare_candidates": [
+  {
+   "kind": "support",
+   "group": 1,
+   "position": 6,
+   "id": "Metadata/Items/Gems/SkillGemLightningPenetrationSupport"
+  },
+  {
+   "kind": "support",
+   "group": 1,
+   "position": 6,
+   "id": "Metadata/Items/Gems/SkillGemConcentratedAreaSupport"
+  },
+  {
+   "kind": "support",
+   "group": 1,
+   "position": 6,
+   "id": "Metadata/Items/Gems/SkillGemRapidAttacksSupportTwo"
+  },
+  {
+   "kind": "support",
+   "group": 1,
+   "position": 6,
+   "id": "Metadata/Items/Gems/SkillGemIncreasedCriticalDamageSupport"
+  },
+  {
+   "kind": "support",
+   "group": 1,
+   "position": 6,
+   "id": "Metadata/Items/Gems/SkillGemElementalArmamentSupportTwo"
+  }
+ ],
+ "expect": {
+  "verdict": "confirmed",
+  "line": "Lua confirms all 5 picks in the same order. Top pick: Lightning Penetration."
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "pob2-5b1fd93-f02281a4ebee99e0",
+  "pob2Commit": "5b1fd93",
+  "pob2CommitFull": "5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1",
+  "fileCount": 1009,
+  "transpiledFiles": 12,
+  "uncompressedBytes": 39394798,
+  "compressedBytes": 4910528,
+  "bundleFile": "pob2-data.tar.gz",
+  "sha256Prefix": "f02281a4ebee99e0"
+}

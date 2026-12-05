@@ -1,0 +1,99 @@
+{
+ "defences_live": {
+  "ChaosMaximumHitTaken": 3538,
+  "ColdMaximumHitTaken": 1952,
+  "EnergyShield": 626,
+  "FireMaximumHitTaken": 3408,
+  "Life": 1385,
+  "LightningMaximumHitTaken": 2718,
+  "PhysicalMaximumHitTaken": 2011,
+  "TotalEHP": 2224.78
+ },
+ "groups": [
+  {
+   "active": 1,
+   "average_damage": 2363.45,
+   "combined_dps": 2871.59,
+   "group": 1,
+   "show_average": false,
+   "skill": "Storm Wave",
+   "speed": 1.215,
+   "sub_count": 1,
+   "total_dps": 2871.59,
+   "xml_index": 1
+  },
+  {
+   "active": 1,
+   "average_damage": 4283.41,
+   "combined_dps": 3747.13,
+   "group": 2,
+   "show_average": false,
+   "skill": "Falling Thunder",
+   "speed": 0.875,
+   "sub_count": 1,
+   "total_dps": 3747.13,
+   "xml_index": 2
+  },
+  {
+   "active": 1,
+   "average_damage": 557.18,
+   "combined_dps": 1083.17,
+   "group": 3,
+   "show_average": false,
+   "skill": "Tempest Bell",
+   "speed": 1.944,
+   "sub_count": 1,
+   "total_dps": 1083.17,
+   "xml_index": 3
+  },
+  {
+   "active": 1,
+   "average_damage": 0,
+   "combined_dps": 0,
+   "group": 4,
+   "show_average": false,
+   "skill": "Charged Staff",
+   "speed": 1.62,
+   "sub_count": 2,
+   "total_dps": 0,
+   "xml_index": 4
+  },
+  {
+   "active": 2,
+   "average_damage": 228.43,
+   "combined_dps": 370.06,
+   "group": 4,
+   "show_average": false,
+   "skill": "Charged Shockwave",
+   "speed": 1.62,
+   "sub_count": 2,
+   "total_dps": 370.06,
+   "xml_index": 4
+  },
+  {
+   "active": 1,
+   "average_damage": 107.55,
+   "combined_dps": 0,
+   "group": 5,
+   "show_average": false,
+   "skill": "Herald of Thunder",
+   "speed": 0,
+   "sub_count": 1,
+   "total_dps": 0,
+   "xml_index": 5
+  },
+  {
+   "active": 1,
+   "average_damage": 2411.77,
+   "combined_dps": 3907.06,
+   "group": 6,
+   "show_average": false,
+   "skill": "Quarterstaff Strike",
+   "speed": 1.62,
+   "sub_count": 1,
+   "total_dps": 3907.06
+  }
+ ],
+ "pob2_commit": "5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1",
+ "what_if_results": []
+}

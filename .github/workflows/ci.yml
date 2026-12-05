@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Worker unit tests
+        working-directory: worker
+        run: python3 -m unittest -v test_server_unit
+      - name: JS unit tests
+        run: node --test tests/unit/*.test.cjs
+      - name: JS syntax check
+        run: |
+          for f in js/*.js; do
+            node --check "$f" || exit 1
+          done
+
+  e2e:
+    name: wasm-e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_VERSION: "1.63.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright + Chromium
+        run: |
+          npm install --no-save --no-package-lock "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+      - name: WASM worker end-to-end tests
+        run: node --test tests/e2e/wasm-worker.test.cjs
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build worker image (includes LuaJIT compile check)
+        run: docker build -t pob2-live-worker worker/
+      - name: Start container
+        run: docker run -d --name worker -p 8080:8080 -e ALLOWED_ORIGIN="*" pob2-live-worker
+      - name: Smoke test
+        run: python3 worker/smoke_test.py http://127.0.0.1:8080 --timeout 120
+      - name: Lua state-restore (fault injection) and group-index tests
+        run: docker run --rm -e POB2_FAULT_INJECTION=1 -e CALC_TIMEOUT=300 -v "$PWD":/repo:ro -w /repo/worker pob2-live-worker python3 -m unittest -v test_lua_restore test_group_index
+      - name: AutoConfig integration tests (in-repo fixture, PoB2 tree in the image)
+        run: docker run --rm -e CALC_TIMEOUT=300 -v "$PWD":/repo:ro -w /repo/worker pob2-live-worker python3 -m unittest -v test_autoconfig
+      - name: Workbench integration checks (5b1fd93 baselines, soft checks)
+        run: python3 worker/test_workbench.py --endpoint http://127.0.0.1:8080
+      - name: Container logs
+        if: always()
+        run: docker logs worker || true
