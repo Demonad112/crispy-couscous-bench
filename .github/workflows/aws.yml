@@ -76,6 +76,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           aws-region: ${{ env.AWS_REGION }}
+          retry-max-attempts: 3
           role-to-assume: ${{ vars.POB2_AWS_DEPLOY_ROLE_ARN || 'arn:aws:iam::062577348976:role/pob2-aws-replica-registry-GitHubDeployRole-3DJAXLx6Ze00' }}
       - name: Verify active Free plan before using ECR or Lambda
         run: |
@@ -108,6 +109,19 @@ jobs:
             aws lambda wait function-active-v2 --function-name "$FUNCTION_NAME"
             aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
             python3 scripts/validate_aws_worker.py --function "$FUNCTION_NAME" --region "$AWS_REGION" --warm 3
+            url_config="$(aws lambda get-function-url-config --function-name "$FUNCTION_NAME")"
+            test "$(jq -er '.AuthType' <<< "$url_config")" = AWS_IAM
+            url="$(jq -er '.FunctionUrl' <<< "$url_config")"
+            status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${url}health")"
+            test "$status" = 403
+            curl --silent --show-error --fail --max-time 20 \
+              --aws-sigv4 "aws:amz:$AWS_REGION:lambda" \
+              --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+              --header "x-amz-security-token: $AWS_SESSION_TOKEN" \
+              --header 'Origin: https://demonad112.github.io' \
+              --dump-header "$RUNNER_TEMP/pob2-url-headers" "${url}health" |
+              jq -e '.status == "ok" and .daemon_alive == true' >/dev/null
+            grep -qi '^access-control-allow-origin: https://demonad112.github.io' "$RUNNER_TEMP/pob2-url-headers"
           elif [[ "$result" == *ResourceNotFoundException* ]]; then
             printf 'First deployment requires aws/function.yml with ImageDigest=%s.\n' "$digest" >> "$GITHUB_STEP_SUMMARY"
           else

@@ -44,8 +44,8 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 token.actions.githubusercontent.com:sub:
-                  - repo:Demonad112/crispy-couscous-bench:ref:refs/heads/main
-                  - repo:Demonad112/crispy-couscous-bench:ref:refs/heads/aws-replica
+                  - repo:Demonad112@225280369/crispy-couscous-bench@1484736379:ref:refs/heads/main
+                  - repo:Demonad112@225280369/crispy-couscous-bench@1484736379:ref:refs/heads/aws-replica
       Policies:
         - PolicyName: publish-pob2-replica
           PolicyDocument:
@@ -66,8 +66,14 @@ Resources:
                   - ecr:UploadLayerPart
                 Resource: !GetAtt ImageRepository.Arn
               - Effect: Allow
-                Action: [lambda:GetFunction, lambda:GetFunctionConfiguration, lambda:UpdateFunctionCode, lambda:InvokeFunction]
+                Action: [lambda:GetFunction, lambda:GetFunctionConfiguration, lambda:GetFunctionUrlConfig, lambda:UpdateFunctionCode, lambda:InvokeFunction]
                 Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:pob2-workbench-aws-test
+              - Effect: Allow
+                Action: lambda:InvokeFunctionUrl
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:pob2-workbench-aws-test
+                Condition:
+                  StringEquals:
+                    lambda:FunctionUrlAuthType: AWS_IAM
 Outputs:
   RepositoryUri:
     Value: !GetAtt ImageRepository.RepositoryUri
