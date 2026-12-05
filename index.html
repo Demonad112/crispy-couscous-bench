@@ -1117,7 +1117,7 @@
             <tr>
               <td><strong>Speed &amp; Wake</strong></td>
               <td>Zero server wake; &lt;1s init once cached (~4.7 MB)</td>
-              <td>~45–60s cold wake after 15 min idle; fast native JIT when warm</td>
+              <td>First request initializes PoB; later requests can reuse the native LuaJIT daemon</td>
             </tr>
             <tr>
               <td><strong>Device Load</strong></td>

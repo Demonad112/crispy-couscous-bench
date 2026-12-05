@@ -188,9 +188,13 @@ def main():
     if args.wait_ready:
         within_retry_window(request, 25)
     first = fixture("minion-zombie" if args.different_first else "monk-configured")
+    if args.different_first:
+        first = {**first, "include_flasks_off": True}
     check("POST", "/api/calc", first, label="first calc", cold=args.require_cold)
     for attempt in range(args.warm):
         check("POST", "/api/calc", first, label=f"warm repeat {attempt + 1}")
+    if args.different_first and check("GET", "/health").get("daemon_alive") is not True:
+        raise RuntimeError("The LuaJIT daemon did not recover")
     if not args.suite:
         return
     for name in ("attack", "dot-contagion", "minion-zombie", "spell-fireball"):
