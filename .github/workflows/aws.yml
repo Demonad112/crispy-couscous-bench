@@ -2,8 +2,6 @@ name: AWS worker
 
 on:
   pull_request:
-  push:
-    branches: [aws-replica]
   workflow_dispatch:
     inputs:
       publish:
@@ -58,9 +56,7 @@ jobs:
         run: docker logs aws-worker || true
 
   publish:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/aws-replica' && github.actor == github.repository_owner)
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     needs: container
     runs-on: ubuntu-latest
     timeout-minutes: 30

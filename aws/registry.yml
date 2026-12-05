@@ -43,9 +43,7 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub:
-                  - repo:Demonad112@225280369/crispy-couscous-bench@1484736379:ref:refs/heads/main
-                  - repo:Demonad112@225280369/crispy-couscous-bench@1484736379:ref:refs/heads/aws-replica
+                token.actions.githubusercontent.com:sub: repo:Demonad112@225280369/crispy-couscous-bench@1484736379:ref:refs/heads/main
       Policies:
         - PolicyName: publish-pob2-replica
           PolicyDocument:
