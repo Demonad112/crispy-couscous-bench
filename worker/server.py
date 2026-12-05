@@ -534,7 +534,7 @@ def run_workbench(workbench: dict) -> dict:
         json.dumps(cache_input, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
 
-    cacheable = workbench["operation"] not in ("apply", "verify")
+    cacheable = workbench["operation"] not in ("apply", "verify", "advisor_export")
     if cacheable:
         with target_daemon.cache_lock:
             if cache_key in target_daemon.cache:
@@ -584,7 +584,9 @@ def run_workbench(workbench: dict) -> dict:
     result["engine"] = "native-luajit"
     result["pob_commit"] = revision
     result["contract_version"] = 1
-    if cacheable:
+    if workbench["operation"].startswith("advisor"):
+        result["build_id"] = hashlib.sha256(workbench["xml"].encode("utf-8")).hexdigest()
+    if cacheable and result.get("status") != "partial":
         with target_daemon.cache_lock:
             target_daemon.cache[cache_key] = result
             if len(target_daemon.cache) > MAX_CACHE_ENTRIES:

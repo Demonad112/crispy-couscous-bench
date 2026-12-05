@@ -18,15 +18,16 @@
   <script defer src="js/pob2-timeline.js"></script>
   <script defer src="js/pob2-card-export.js"></script>
   <script defer src="js/aws-endpoint.js"></script>
-  <script defer src="js/live-engine.js?v=aws1"></script>
+  <script defer src="js/live-engine.js?v=advisor1"></script>
   <script defer src="js/progression-advisor.js?v=b6"></script>
   <script defer src="js/autoconfig-ui.js?v=p1"></script>
   <script defer src="js/sample-build.js"></script>
   <script defer src="js/parity-compare.js?v=b1"></script>
-  <script defer src="js/workbench.js?v=aws1"></script>
+  <script defer src="js/workbench.js?v=advisor1"></script>
   <script defer src="js/levels.js?v=b5"></script>
   <script defer src="js/go-deeper.js?v=b6"></script>
-  <script defer src="js/app.js?v=aws1"></script>
+  <script defer src="js/hybrid-advisor.js?v=1"></script>
+  <script defer src="js/app.js?v=advisor1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -156,6 +157,23 @@
 
         <div class="kpi-strip" id="kpiStrip"></div>
       </div>
+
+      <section class="panel wb-panel hybrid-advisor" id="hybridAdvisor" aria-labelledby="hybridHeading">
+        <h2 id="hybridHeading">What should I upgrade first?</h2>
+        <div class="wb-actions">
+          <label for="hybridGoal">Your goal</label>
+          <select id="hybridGoal">
+            <option value="auto">Automatic</option>
+            <option value="mapping">Clear maps</option>
+            <option value="boss">Beat bosses</option>
+            <option value="defence">Stay alive</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" id="hybridDeep">Deep Analysis</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="hybridCancel" hidden>Stop waiting</button>
+        </div>
+        <p id="hybridStatus" role="status"></p>
+        <div id="hybridContent"></div>
+      </section>
 
       <!-- Navigation Tabs -->
       <nav class="codex-tabs" role="tablist" aria-label="Build Codex sections">

@@ -2900,3 +2900,23 @@ code {
 [data-go-deeper="config"] .insight-bars { margin-top: 0.4rem; font-size: 0.8rem; }
 [data-go-deeper="config"] .insight-bars li { grid-template-columns: 8rem 1fr minmax(6rem, auto); }
 [data-go-deeper="config"] .ib-val { max-width: 22rem; }
+
+.hybrid-advisor { margin-block: 1rem; }
+.hybrid-advisor details, .hybrid-advisor article { margin-block: .7rem; }
+.hybrid-advisor summary { cursor: pointer; }
+.hybrid-advisor .hybrid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+}
+.hybrid-advisor article {
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+}
+.hybrid-advisor table { width: 100%; text-align: left; }
+.hybrid-advisor th, .hybrid-advisor td { padding: .25rem; }
+.hybrid-advisor pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hybrid-advisor textarea { width: 100%; max-width: 42rem; }
+.hybrid-advisor form { margin-block: .7rem; }

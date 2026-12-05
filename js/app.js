@@ -225,6 +225,7 @@
     if (globalThis.PoB2AutoConfigUI) PoB2AutoConfigUI.onBuildLoaded(currentBuild);
     if (globalThis.PoB2Levels) PoB2Levels.renderInsights(currentBuild);
     if (globalThis.PoB2GoDeeper) PoB2GoDeeper.onBuildLoaded(currentBuild);
+    if (globalThis.PoB2HybridAdvisor) PoB2HybridAdvisor.load(currentBuild.raw_xml, PoB2Workbench.advisorConfig());
   }
 
   function renderWarnings() {
