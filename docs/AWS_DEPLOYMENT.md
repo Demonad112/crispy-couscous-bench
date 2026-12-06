@@ -49,3 +49,13 @@ For full teardown, delete the dedicated function stack and benchmark versions fi
 - [AWS Free plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)
 - [Function URL authorization](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html)
 - [ECR pricing](https://aws.amazon.com/ecr/pricing/) · [Lambda pricing](https://aws.amazon.com/lambda/pricing/) · [CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/)
+
+## Public calculation API
+
+The browser uses an API Gateway HTTP API in us-east-2. Its bridge Lambda invokes the existing worker through the Lambda Invoke API with an IAM role. The worker Function URL keeps AWS_IAM authentication. GitHub Pages injects the production API URL from `POB2_PUBLIC_AWS_ENDPOINT` or, if unset, `aws/pages-api-url.txt`. The native endpoint stays optional and the browser still starts with WASM.
+
+Render the infrastructure with `python3 scripts/render_public_api.py`. Deploy the rendered template with IAM capability using `StageName=test` first. Use `scripts/validate_public_api.py` against its `ApiUrl` output. Asynchronous operations are configured with `AsyncCalculations`, a comma-separated list of Workbench operation names or AutoConfig paths. A queued request returns HTTP 202 and an opaque job ID. The browser polls `GET /jobs/{id}` and retrieves the normal worker response when it completes. A visitor can retry a failed calculation or stop waiting while keeping browser results visible.
+
+The API accepts decoded PoB2 XML up to 384 KiB within a JSON body up to 512 KiB. Stage throttling targets four requests per second with a burst of eight. A shared lease table admits at most three public calculations at a time. The production Pages origin is allowed by CORS. Request logs record route, status and latency. Job results, including exported XML when requested, are stored in a private encrypted bucket. The job ID can retrieve a result for 15 minutes and the bucket expires objects after one day.
+
+To roll back browser access, unset the endpoint repository variable if present, clear `aws/pages-api-url.txt`, and redeploy Pages. To disable the endpoint immediately, remove the production API stage. To roll back the worker image, update the existing Lambda to the previous tested immutable digest and wait for Active and Successful. Keep the Function URL authenticated throughout.
