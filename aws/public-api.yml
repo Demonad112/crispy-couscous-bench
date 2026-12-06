@@ -7,7 +7,7 @@ Parameters:
     Default: test
   AsyncCalculations:
     Type: String
-    Default: ''
+    Default: 'advisor,compare,verify,/autoconfig/apply,/autoconfig/export'
 Resources:
   Slots:
     Type: AWS::DynamoDB::Table
