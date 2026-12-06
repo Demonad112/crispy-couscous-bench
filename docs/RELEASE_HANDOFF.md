@@ -1,33 +1,32 @@
 # Public Lua release handoff
 
-The production release is on `main`. Start a fresh chat from this repository and use this file as deployment context. The repository includes the worker, API bridge, infrastructure template, local preview instructions, and public API validation script.
+The Quick-to-Deep release is on `main`. The repository includes the worker, API bridge, infrastructure template, local setup, and signed-out release checks.
 
 | Component | Production state |
 | --- | --- |
 | Website | [PoB2 Workbench on GitHub Pages](https://demonad112.github.io/crispy-couscous-bench/) |
+| Pages feature release | `019877a` · [Pages deployment](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47634545651) |
 | Public API | `https://ta1a3lacbd.execute-api.us-east-2.amazonaws.com/prod` |
-| AWS | `us-east-2`, CloudFormation stack `pob2-public-api-test` promoted to the `prod` stage |
+| Public bridge | `us-east-2`, CloudFormation stack `pob2-public-api-test`, `prod` stage, repo commit `b54d5c6` |
 | Private worker | `pob2-workbench-aws-test`, with an IAM-protected Function URL |
-| Worker image | Repo commit `6c0b0bc`, ECR digest `sha256:b02bcd285b0e4c3e28879a846f626576eaed5b89f8ca1ee5b9077539abbf5528` |
+| Worker image | Repo commit `a109fbc`, ECR digest `sha256:b9d894c8d73a9fb282d1c3a4fe8ad8030fa4f8fbb8afdc357a3a8b68d002c821` · [Worker release](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47633708716) |
 | PoB2 revision | `5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1` in both browser WASM and native LuaJIT |
 
-The website starts with WASM. Native buttons call the same public API unless a visitor configures a worker override. API Gateway calls the bridge Lambda, whose IAM role invokes the private worker. Advisor and compare requests and AutoConfig apply/export use jobs. Pair export and the tested DPS/EHP scenarios return synchronously. The browser retains WASM results and polls queued jobs.
+Quick calculations start and stay in browser WASM. Go deeper uses the public API or the visitor's configured native worker. API Gateway calls the bridge Lambda, whose IAM role invokes the private worker. The `AsyncCalculations` setting is `advisor,compare,verify,/autoconfig/apply,/autoconfig/export`. The bridge also queues `/api/calc` requests with What-If modifiers so a supported batch can finish past API Gateway's 30-second limit. Pair export and ordinary DPS and defence calculations return synchronously. The browser keeps Quick visible while polling.
 
 The stage is configured for four requests per second with burst eight, with a shared three-calculation limit. Public limits are 512 KiB of JSON and 384 KiB of decoded XML. Request logs omit build XML. Job results are available for 15 minutes, with a one-day private S3 object lifecycle.
 
-## What passed
+## Verification
 
-- Signed-out Chromium used browser WASM, both Pinnacle level-83 Go deeper cards, and Deep Analysis through job completion. The exported pair downloaded as PoB2 XML.
-- The public API returned Workbench review, AutoConfig plan, support options, and calculated gear and support comparisons. A fourth simultaneous uncached calculation received HTTP 429. The three admitted jobs completed.
-- An unsigned direct request to the private Function URL received HTTP 403.
-- Cold native calculation took 9.2 seconds. Warm uncached Pinnacle requests took 3.6–3.7 seconds. Production Deep Analysis accepted a full shortlist in 0.26 seconds and completed in 19.9 seconds. Pair export took 5.1 seconds. These timings describe the tested fixtures.
-- Browser WASM and native LuaJIT matched all 50 compared values over five fixtures at the shared pin. The DoT and minion fixtures returned zero for `TotalDPS`, so that metric did not establish nonzero DoT or minion damage parity.
+- The signed-out production browser started in WASM, completed queued fresh verification and the selected upgrade pair, then downloaded and reimported the pair as PoB2 XML. The unsigned API smoke also verified the queued 20-modifier What-If batch and synchronous Pinnacle damage and defence. [Production smoke run](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47634970468)
+- Local testing passed 14 browser checks, 53 unit checks, and 44 native Workbench checks. The same-origin Docker site started in WASM and completed a fresh LuaJIT verification.
+- Both engines matched at PoB2 `5b1fd93` with the same build context and skill scope. The earlier audit matched 50 values across five builds. The release checks also verified nonzero Full DPS of 116.46 for Contagion and 32.32 for Raise Zombie with each skill scoped on its own.
+- The test API returned queued fresh verification and all 21 rows for a 20-modifier What-If request, including the combined result. The existing signed-out Pages client also completed queued verification against the test API. [Test-stage smoke run](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47634243456)
+- The worker release verified the IAM-protected Function URL and confirmed HTTP 403 for an unsigned direct request. The previous production validation also verified Workbench review, AutoConfig plan, gear and support comparisons, and the public calculation limit. [Previous production release](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47607616791)
 
-## How to resume
+## Operations and rollback
 
-- Run `python3 scripts/validate_public_api.py https://ta1a3lacbd.execute-api.us-east-2.amazonaws.com/prod` from the repo root to repeat the unsigned API checks.
-- See [AWS deployment and rollback](AWS_DEPLOYMENT.md) before changing infrastructure. Pages uses `POB2_PUBLIC_AWS_ENDPOINT` when set, otherwise `aws/pages-api-url.txt`.
-- The last known previous worker digest is `sha256:0e833f551ec8b67bfb59a2640d29df2a222dd8c26f46f1ad4b0cb09bb2a5acbe`. It lacks the Advisor operations. Disable the Pages endpoint before rolling back to it.
+- Dispatch `CI` with `public_api_url` set to `https://ta1a3lacbd.execute-api.us-east-2.amazonaws.com/prod` to rerun the API and browser smoke checks.
+- Pages uses `POB2_PUBLIC_AWS_ENDPOINT` when set, otherwise `aws/pages-api-url.txt`. Clear both and redeploy Pages for WASM-only operation. [AWS deployment and rollback](AWS_DEPLOYMENT.md)
+- To restore the previous production worker, use digest `sha256:b02bcd285b0e4c3e28879a846f626576eaed5b89f8ca1ee5b9077539abbf5528`. To restore the previous bridge, render the template from `c09b31e` and use `AsyncCalculations=advisor,compare,/autoconfig/apply,/autoconfig/export`. Keep the Function URL IAM-protected.
 - For local testing, use the private full-site preview in the [README](../README.md).
-
-[Worker release run](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47606958619) · [Public Pages release run](https://github.com/Demonad112/crispy-couscous-bench/actions/runs/47607616791)
