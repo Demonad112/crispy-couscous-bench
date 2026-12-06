@@ -75,13 +75,14 @@ def main():
         assert verify["pob_commit"] == parity["pob_commit"] == PIN
         for field in ("context", "stats"):
             assert verify["baseline"][field] == parity["baseline"][field], field
-        what_if = calculate(base, "/api/calc", {"xml": xml, "include_groups": False, "include_flasks_off": True,
-                                                "what_if_mods": ["+200 to maximum Life", "+20% to Chaos Resistance"]},
-                            "Native What-If and flasks off")
+        modifiers = [f"+{index * 10} to maximum Life" for index in range(1, 20)] + ["+20% to Chaos Resistance"]
+        what_if = calculate(base, "/api/calc", {"xml": xml, "include_groups": True, "include_flasks_off": True,
+                                                "what_if_mods": modifiers},
+                            "Maximum native What-If batch and flasks off", expect_queued=True)
         assert what_if["what_if_baseline"]["dps"] > 0
         assert what_if["what_if_baseline"]["ehp"] > 0
         assert what_if["flasks_off_defences"]["TotalEHP"] > 0
-        assert len(what_if["what_if_results"]) == 3 and what_if["what_if_results"][-1]["combined"]
+        assert len(what_if["what_if_results"]) == len(modifiers) + 1 and what_if["what_if_results"][-1]["combined"]
     for level in (83, 84):
         calc = calculate(base, "/api/calc", {"xml": xml, "include_groups": True,
                          "overrides": {"enemyIsBoss": "Pinnacle", "enemyLevel": level}}, f"Pinnacle level {level}")
