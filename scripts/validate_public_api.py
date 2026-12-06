@@ -26,11 +26,13 @@ def request(base, path, payload=None, headers=None, method=None):
         return response.status, response.headers, response.read()
 
 
-def calculate(base, path, payload, label):
+def calculate(base, path, payload, label, *, expect_queued=False):
     start = time.monotonic()
     status, _, body = request(base, path, payload)
     accepted = round(time.monotonic() - start, 2)
     queued = status == 202
+    if expect_queued:
+        assert queued, f"{label} must return HTTP 202, got {status}"
     if queued:
         job = json.loads(body)["job_id"]
         until = time.monotonic() + 120
@@ -48,6 +50,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--quick-to-deep", action="store_true",
+                        help="also verify queued fresh reimport and native What-If baselines")
     args = parser.parse_args()
     base = args.url.rstrip("/")
     status, headers, _ = request(base, "/api/calc", headers={
@@ -64,6 +68,20 @@ def main():
     assert request(base, "/jobs/" + "a" * 32)[0] == 404
 
     xml = fixture_xml("monk-configured")
+    if args.quick_to_deep:
+        parity = calculate(base, "/api/workbench", {"xml": xml, "operation": "parity"}, "Saved-context parity")
+        verify = calculate(base, "/api/workbench", {"xml": xml, "operation": "verify"}, "Fresh verification",
+                           expect_queued=True)
+        assert verify["pob_commit"] == parity["pob_commit"] == PIN
+        for field in ("context", "stats"):
+            assert verify["baseline"][field] == parity["baseline"][field], field
+        what_if = calculate(base, "/api/calc", {"xml": xml, "include_groups": False, "include_flasks_off": True,
+                                                "what_if_mods": ["+200 to maximum Life", "+20% to Chaos Resistance"]},
+                            "Native What-If and flasks off")
+        assert what_if["what_if_baseline"]["dps"] > 0
+        assert what_if["what_if_baseline"]["ehp"] > 0
+        assert what_if["flasks_off_defences"]["TotalEHP"] > 0
+        assert len(what_if["what_if_results"]) == 3 and what_if["what_if_results"][-1]["combined"]
     for level in (83, 84):
         calc = calculate(base, "/api/calc", {"xml": xml, "include_groups": True,
                          "overrides": {"enemyIsBoss": "Pinnacle", "enemyLevel": level}}, f"Pinnacle level {level}")

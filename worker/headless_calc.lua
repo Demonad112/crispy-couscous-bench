@@ -287,6 +287,7 @@ local function evaluateBuild(xmlPath, whatIfPath, includeFlasksOff, includeGroup
     defences_live = defences,
     flasks_off_defences = flasksOffDefences,
     what_if_results = whatIfResults,
+    what_if_baseline = #whatIfResults > 0 and { dps = baseCombined, ehp = baseEhp } or nil,
     overrides_applied = next(appliedOverrides) and appliedOverrides or nil,
   })
 end

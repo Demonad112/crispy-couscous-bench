@@ -3,6 +3,11 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      public_api_url:
+        description: Run the signed-out release smoke check against this test or production API
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -13,6 +18,7 @@ concurrency:
 
 jobs:
   unit:
+    if: inputs.public_api_url == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +40,7 @@ jobs:
           done
 
   e2e:
+    if: inputs.public_api_url == ''
     name: wasm-e2e
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -52,6 +59,7 @@ jobs:
         run: node --test tests/e2e/wasm-worker.test.cjs
 
   docker:
+    if: inputs.public_api_url == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -73,3 +81,25 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs worker || true
+
+  public-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.public_api_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLIC_API_URL: ${{ inputs.public_api_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the deployed API
+        run: |
+          [[ "$PUBLIC_API_URL" =~ ^https://[a-z0-9]+\.execute-api\.us-east-2\.amazonaws\.com/(test|prod)$ ]]
+          python3 scripts/validate_public_api.py "$PUBLIC_API_URL" --quick --quick-to-deep
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Check signed-out browser calculations
+        run: node scripts/validate_public_browser.cjs "$PUBLIC_API_URL"
