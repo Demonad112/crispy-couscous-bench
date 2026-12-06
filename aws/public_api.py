@@ -178,11 +178,14 @@ def handle(event, context):
     if not route.startswith("POST ") or path not in POST_ROUTES:
         raise RequestError(404, "Unknown calculation route.")
     payload = validate(event, path)
+    calculation = payload.get("operation") if path == "/api/workbench" else path
+    modifiers = payload.get("what_if_mods")
+    what_if = path == "/api/calc" and isinstance(modifiers, list) and bool(modifiers)
     identifier = uuid.uuid4().hex
     slot = acquire(identifier)
     queued = False
     try:
-        if (payload.get("operation") if path == "/api/workbench" else path) in ASYNC:
+        if calculation in ASYNC or what_if:
             started = int(time.time())
             save_job(identifier, "queued", started=started, expires=started + 900)
             LAMBDA.invoke(FunctionName=context.function_name, InvocationType="Event",
