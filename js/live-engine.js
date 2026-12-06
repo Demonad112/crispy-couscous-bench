@@ -247,8 +247,13 @@
     while (Date.now() < deadline) {
       await waitForJobPoll(init.signal, deadline - Date.now());
       if (Date.now() >= deadline) break;
-      response = await fetchWithTimeout(`${endpoint}/jobs/${job.job_id}`,
-        pollOptions, Math.min(10000, deadline - Date.now()));
+      try {
+        response = await fetchWithTimeout(`${endpoint}/jobs/${job.job_id}`,
+          pollOptions, Math.min(10000, deadline - Date.now()));
+      } catch (error) {
+        if (init.signal?.aborted) throw error;
+        continue;
+      }
       if (response.status === 429) continue;
       if (response.status !== 202) return response;
       onJobStatus?.((await response.json()).status);

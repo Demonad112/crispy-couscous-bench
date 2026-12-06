@@ -295,7 +295,7 @@
 
   function plainError(err) {
     const msg = String((err && err.message) || err || '');
-    if (/timed out/i.test(msg)) return 'The Lua engine did not answer within 90 s. It may still be waking up after being idle; retrying usually works.';
+    if (/timed out/i.test(msg)) return 'The Lua engine took too long to finish. Retry in a few seconds.';
     if (/INVALID_CONFIG/.test(msg)) return `The scenario was rejected: ${msg.replace(/^.*INVALID_CONFIG:\s*/, '')}`;
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return "Couldn't reach the Lua engine. Check your connection, then retry.";
     return `The Lua engine couldn't finish: ${msg || 'unknown error'}`;

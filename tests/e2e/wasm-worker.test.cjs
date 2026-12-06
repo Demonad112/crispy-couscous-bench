@@ -448,6 +448,7 @@ test('Configured native worker keeps Live Calc local, then retries Full DPS and 
   const job = '1'.repeat(32);
   const verifyJob = '2'.repeat(32);
   let receivedFullRequest = false;
+  let verifySubmissions = 0;
   let verifyPolls = 0;
   let scopedRequest;
   const revision = '5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1';
@@ -465,7 +466,10 @@ test('Configured native worker keeps Live Calc local, then retries Full DPS and 
     if (path === '/health') return reply(200, { status: 'ok' });
     if (path === '/jobs/' + job) return reply(200, fixture);
     if (path === '/jobs/' + verifyJob) {
-      return ++verifyPolls === 1 ? reply(429, { error: 'Polling limit reached.' }) : reply(200, fixture);
+      verifyPolls++;
+      if (verifyPolls === 1) return reply(429, { error: 'Polling limit reached.' });
+      if (verifyPolls === 2) return route.abort('connectionreset');
+      return reply(200, fixture);
     }
     if (body?.operation === 'parity' && !receivedFullRequest) {
       receivedFullRequest = true;
@@ -473,6 +477,7 @@ test('Configured native worker keeps Live Calc local, then retries Full DPS and 
     }
     if (body?.operation === 'parity' && Object.keys(body.scope || {}).length) scopedRequest = body.scope;
     if (!native) {
+      if (body?.operation === 'verify') verifySubmissions++;
       return reply(202, { job_id: body?.operation === 'verify' ? verifyJob : job, status: 'queued' });
     }
     const upstream = await fetch(native + path, {
@@ -527,6 +532,7 @@ test('Configured native worker keeps Live Calc local, then retries Full DPS and 
       await app.locator('[data-gd-verify]').click();
     }
     await verify.locator('[data-gd-line]').filter({ hasText: native ? /Fresh verification matched/ : /fresh recalculation/ }).waitFor();
+    if (!native) assert.equal(verifySubmissions, 2, 'polling failures must not submit another verification');
     assert.ok(await app.locator('#liveCalcMeta').isVisible());
     if (native) {
       await app.locator('#whatIfInput').fill('+200 to maximum Life\n+20% to Chaos Resistance');
