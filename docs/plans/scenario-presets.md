@@ -1,5 +1,7 @@
 # Scenario presets (Batch 8)
 
+Scenario work is on hold. See the [current engine handoff](hybrid-engine-handoff.md) for the next implementation scope and the [scenario candidate catalog](scenario-candidate-catalog.md) for the deferred research. The Batch 8 notes below describe the existing controls.
+
 Specification for the "Go deeper" scenario presets: they replace the Advanced-only boss `<select>` in `js/go-deeper.js` on the EHP card, the main-skill DPS card and the ranking check. Written without the interactive brainstorm (the run was told not to ask questions); every choice below is a default the owner can overrule in review.
 
 ## Rules
