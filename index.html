@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=b6" />
+  <link rel="stylesheet" href="styles.css?v=quick-deep1" />
   <script defer src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script defer src="js/pob2-decoder.js?v=p1"></script>
@@ -18,16 +18,16 @@
   <script defer src="js/pob2-timeline.js"></script>
   <script defer src="js/pob2-card-export.js"></script>
   <script defer src="js/aws-endpoint.js"></script>
-  <script defer src="js/live-engine.js?v=public-api1"></script>
+  <script defer src="js/live-engine.js?v=quick-deep1"></script>
   <script defer src="js/progression-advisor.js?v=b6"></script>
   <script defer src="js/autoconfig-ui.js?v=p1"></script>
   <script defer src="js/sample-build.js"></script>
   <script defer src="js/parity-compare.js?v=b1"></script>
   <script defer src="js/workbench.js?v=advisor1"></script>
   <script defer src="js/levels.js?v=b5"></script>
-  <script defer src="js/go-deeper.js?v=b6"></script>
-  <script defer src="js/hybrid-advisor.js?v=2"></script>
-  <script defer src="js/app.js?v=advisor1"></script>
+  <script defer src="js/go-deeper.js?v=quick-deep1"></script>
+  <script defer src="js/hybrid-advisor.js?v=quick-deep1"></script>
+  <script defer src="js/app.js?v=quick-deep1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -168,7 +168,7 @@
             <option value="boss">Beat bosses</option>
             <option value="defence">Stay alive</option>
           </select>
-          <button type="button" class="btn btn-secondary btn-sm" id="hybridDeep">Deep Analysis</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="hybridDeep">Go deeper: compare upgrades</button>
           <button type="button" class="btn btn-ghost btn-sm" id="hybridCancel" hidden>Stop waiting</button>
         </div>
         <p id="hybridStatus" role="status"></p>
@@ -567,6 +567,7 @@
 +20% to Chaos Resistance
 +30% to Critical Damage Bonus"></textarea>
           </div>
+          <div id="liveVerifyAnchor"></div>
           <div id="liveEngineError" class="error-banner" role="alert" hidden></div>
 
           <div id="liveEngineResults" class="live-results-wrap" hidden>
@@ -1110,11 +1111,10 @@
           <span id="renderModalBadge" class="tag-chip">Standby</span>
         </div>
         <p class="panel-desc" style="margin:0.35rem 0 0.75rem">
-          The native <code>LuaJIT 2.1</code> worker runs deeper calculations. You can also use it for standard live calculations. The first calculation may take longer while PoB starts.
+          Go deeper actions send the build to a LuaJIT worker for additional calculations. Quick calculations run in your browser. The first native run may take longer while PoB starts.
         </p>
         <div class="export-actions" style="margin-top:0">
-          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use Native LuaJIT Server</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnSwitchToWasmQuick" hidden>Switch Back to WASM</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use deployed worker</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnTestRenderQuick">Test Native Worker</button>
         </div>
       </div>
@@ -1122,7 +1122,7 @@
       <div id="engineTestResult" class="copy-status" style="margin-top:0.75rem" role="status"></div>
 
       <div class="engine-compare-box">
-        <div class="engine-compare-title">Why choose one over the other?</div>
+        <div class="engine-compare-title">What each engine runs</div>
         <table class="engine-compare-table">
           <thead>
             <tr>
@@ -1150,16 +1150,16 @@
             <tr>
               <td><strong>Best For</strong></td>
               <td>Daily use, instant What-Ifs, full privacy</td>
-              <td>Low-RAM phones/tablets or verifying native LuaJIT parity</td>
+              <td>Full DPS breakdowns, combined swaps and fresh verification</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <details id="engineAdvancedDetails" class="engine-advanced-details">
-        <summary>Advanced: Optional External HTTP Worker Override</summary>
+        <summary>Custom LuaJIT worker</summary>
         <p class="panel-desc" style="margin:0.5rem 0 0.75rem">
-          Leave blank to use the built-in In-Browser WASM Engine. If you self-host <code>worker/</code> (Docker, Fly.io, or Render), enter its URL below to route calculations there instead.
+          Enter the URL of a self-hosted or deployed LuaJIT worker for Go deeper actions. Leave it blank to use the deployed worker when this site provides one.
         </p>
         <div class="modal-fields">
           <div class="boss-input-field">
@@ -1172,9 +1172,9 @@
           </div>
         </div>
         <div class="export-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btnSaveEngineSettings">Save External Override</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveEngineSettings">Save LuaJIT worker</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnTestEngineConn">Test /health</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnClearEngineSettings">Use In-Browser WASM</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearEngineSettings">Clear custom worker</button>
         </div>
       </details>
 

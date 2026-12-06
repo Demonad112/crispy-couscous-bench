@@ -1,5 +1,5 @@
 /**
- * PoB2 Live Headless Engine Bridge (In-Browser WASM Default + Optional HTTP Override)
+ * PoB2 Live Headless Engine Bridge (Browser WASM with opt-in native calculations)
  *
  * Runs PathOfBuilding-PoE2 HeadlessWrapper.lua directly inside a browser Web Worker
  * via WebAssembly (Lua 5.2 + C bitop/zlib shims) with zero server, zero cost, and
@@ -18,6 +18,7 @@
   // limits in /health "timeouts" (seconds); until it has answered, assume its defaults (60 + 45 + 90).
   const HTTP_TIMEOUT_MARGIN_MS = 15000;
   const HTTP_TIMEOUT_MS = (60 + 45 + 90) * 1000 + HTTP_TIMEOUT_MARGIN_MS;
+  const JOB_TIMEOUT_MS = 120000;
   const serverTimeouts = new Map();
   const WARMUP_TTL_MS = 4 * 60 * 1000;
   const warmupState = new Map();
@@ -61,8 +62,6 @@
   }
 
   function getMode() {
-    const cfg = getConfig();
-    if (cfg.endpoint) return 'http';
     return isWasmSupported() ? 'wasm' : 'static';
   }
 
@@ -214,7 +213,7 @@
     }
   }
 
-  function waitForJobPoll(signal) {
+  function waitForJobPoll(signal, remainingMs) {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(new DOMException('Calculation cancelled', 'AbortError'));
@@ -227,24 +226,34 @@
       const timer = setTimeout(() => {
         signal?.removeEventListener('abort', abort);
         resolve();
-      }, 2200);
+      }, Math.min(2200, remainingMs));
       signal?.addEventListener('abort', abort, { once: true });
     });
   }
 
   async function fetchNative(endpoint, path, init, timeoutMs, onJobStatus) {
+    const submittedAt = Date.now();
     let response = await fetchWithTimeout(`${endpoint}${path}`, init, timeoutMs);
-    if (response.status !== 202 || endpoint !== HOSTED_AWS_ENDPOINT) return response;
+    if (response.status !== 202) return response;
     const job = await response.json();
     if (typeof job.job_id !== 'string' || !/^[a-f0-9]{32}$/.test(job.job_id)) {
       throw new Error('The native worker returned an invalid calculation ID. Please retry.');
     }
-    const deadline = Date.now() + 120000;
+    // The bridge can take up to 115 seconds to finish or expire an accepted job.
+    const deadline = submittedAt + Math.max(JOB_TIMEOUT_MS, timeoutMs);
+    const token = init.headers.Authorization;
+    const pollOptions = { signal: init.signal, headers: token ? { Authorization: token } : {} };
     onJobStatus?.(job.status);
     while (Date.now() < deadline) {
-      await waitForJobPoll(init.signal);
-      response = await fetchWithTimeout(`${endpoint}/jobs/${job.job_id}`, { signal: init.signal },
-        Math.max(1, Math.min(10000, deadline - Date.now())));
+      await waitForJobPoll(init.signal, deadline - Date.now());
+      if (Date.now() >= deadline) break;
+      try {
+        response = await fetchWithTimeout(`${endpoint}/jobs/${job.job_id}`,
+          pollOptions, Math.min(10000, deadline - Date.now()));
+      } catch (error) {
+        if (init.signal?.aborted) throw error;
+        continue;
+      }
       if (response.status === 429) continue;
       if (response.status !== 202) return response;
       onJobStatus?.((await response.json()).status);
@@ -301,10 +310,12 @@
 
   async function testConnection(endpointOverride, tokenOverride) {
     const cfg = getConfig();
-    const ep = endpointOverride !== undefined ? String(endpointOverride).trim().replace(/\/+$/, '') : cfg.endpoint;
-    const tk = tokenOverride !== undefined ? String(tokenOverride).trim() : cfg.token;
+    const configured = endpointOverride !== undefined ? String(endpointOverride).trim().replace(/\/+$/, '') : cfg.endpoint;
+    const ep = configured || HOSTED_AWS_ENDPOINT;
+    const tk = configured && ep !== HOSTED_AWS_ENDPOINT
+      ? (tokenOverride !== undefined ? String(tokenOverride).trim() : tokenFor(ep, cfg)) : '';
     if (!ep) {
-      return { ok: true, data: { engine: 'In-Browser PoB2 WASM Engine (Lua 5.2)', status: workerReady ? 'ready' : 'standby' } };
+      return { ok: false, error: 'Enter a LuaJIT worker URL to test the connection.' };
     }
     try {
       const res = await fetchWithTimeout(`${ep}/health`, {
@@ -360,42 +371,6 @@
   }
 
   async function runLiveCalculation(xmlText, options = {}) {
-    if (!xmlText || !xmlText.includes('<PathOfBuilding')) {
-      throw new Error('Valid decoded PoB2 XML is required for live engine calculation.');
-    }
-
-    const mode = getMode();
-    if (mode === 'http') {
-      const cfg = getConfig();
-      const payload = {
-        xml: xmlText,
-        include_groups: options.includeGroups !== false,
-        include_flasks_off: Boolean(options.includeFlasksOff),
-        mode: options.mode || 'mapping',
-        what_if_mods: Array.isArray(options.whatIfMods) ? options.whatIfMods : [],
-      };
-      const res = await fetchNative(cfg.endpoint, '/api/calc', {
-        method: 'POST',
-        headers: buildHeaders(cfg.token),
-        body: JSON.stringify(payload),
-      }, requestTimeoutFor(cfg.endpoint));
-      const text = await res.text();
-      let json;
-      try {
-        json = JSON.parse(text);
-      } catch (_) {
-        throw new Error(`Worker returned non-JSON response (HTTP ${res.status}).`);
-      }
-      if (!res.ok) {
-        throw new Error(json.error || `Worker calculation failed (HTTP ${res.status}).`);
-      }
-      return json;
-    }
-
-    if (mode !== 'wasm') {
-      throw new Error('WebAssembly is not supported in this browser, and no external HTTP worker is configured.');
-    }
-
     return runWasmWorkerTask(
       {
         type: 'calc',
@@ -505,7 +480,7 @@
 
 
   function requireNativeEndpoint(endpoint) {
-    if (!endpoint) throw new Error('The hosted AWS worker is unavailable. Connect a native worker in Live Engine settings.');
+    if (!endpoint) throw new Error('Connect a native worker in Live Engine settings to run this calculation.');
     return endpoint;
   }
 

@@ -1586,9 +1586,6 @@
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
-        if ((target === 'workbench' || target === 'autoconfig') && globalThis.PoB2LiveEngine?.warmUp) {
-          PoB2LiveEngine.warmUp();
-        }
         document.querySelectorAll('.tab-btn').forEach((b) => {
           const active = b === btn;
           b.classList.toggle('is-active', active);
@@ -1721,45 +1718,21 @@
     function refreshEngineStatusUi() {
       if (!globalThis.PoB2LiveEngine) return;
       const cfg = PoB2LiveEngine.getConfig();
-      const mode = PoB2LiveEngine.getMode();
       const wasmReady = PoB2LiveEngine.isWasmReady();
+      const wasmSupported = PoB2LiveEngine.isWasmSupported();
       const dot = $('engineStatusDot');
-      if (dot) dot.classList.toggle('is-connected', mode === 'http' || wasmReady || mode === 'wasm');
+      if (dot) dot.classList.toggle('is-connected', wasmSupported);
 
-      const renderBadge = $('renderModalBadge');
       const hasHostedWorker = Boolean(PoB2LiveEngine.HOSTED_AWS_ENDPOINT);
-      const isRenderActive = hasHostedWorker && cfg.endpoint === PoB2LiveEngine.HOSTED_AWS_ENDPOINT;
-      if (renderBadge) {
-        renderBadge.textContent = isRenderActive ? 'Active' : hasHostedWorker ? 'Standby' : 'Unavailable';
-        renderBadge.className = isRenderActive ? 'tag-chip tag-safe' : 'tag-chip';
-      }
-      if ($('btnUseRenderWorker')) $('btnUseRenderWorker').disabled = isRenderActive || !hasHostedWorker;
-      if ($('btnTestRenderQuick')) $('btnTestRenderQuick').disabled = !hasHostedWorker;
-      if ($('btnSwitchToWasmQuick')) $('btnSwitchToWasmQuick').hidden = !isRenderActive;
-      const badge = $('wasmModalBadge');
-      if (badge) {
-        if (mode === 'http') {
-          badge.textContent = 'Overridden by HTTP';
-          badge.className = 'tag-chip tag-mode';
-        } else if (wasmReady) {
-          badge.textContent = 'Loaded & Ready';
-          badge.className = 'tag-chip tag-safe';
-        } else {
-          badge.textContent = 'Default (Ready on Click)';
-          badge.className = 'tag-chip tag-safe';
-        }
-      }
-
-      const desc = $('liveEngineStatusDesc');
-      if (desc) {
-        if (mode === 'http') {
-          desc.innerHTML = `External HTTP worker active: <code>${escapeHtml(cfg.endpoint)}</code>. Click <strong>Run Live Calc</strong> to fetch per-skill <code>--groups</code> DPS and What-If gains.`;
-        } else if (wasmReady) {
-          desc.innerHTML = '<strong>In-Browser PoB2 WASM Engine loaded</strong> (cached locally). Click <strong>Run Live Calc</strong> for instant per-skill <code>--groups</code> TotalDPS vs. CombinedDPS, live-vs-XML deltas, and What-If simulations.';
-        } else {
-          desc.innerHTML = 'In-Browser WASM Engine ready (zero server, zero config). Click <strong>Run Live Calc</strong> to run real <code>PathOfBuilding-PoE2</code> calculations locally (~4.7 MB download, cached after first run).';
-        }
-      }
+      const useHosted = hasHostedWorker && (!cfg.endpoint || cfg.endpoint === PoB2LiveEngine.HOSTED_AWS_ENDPOINT);
+      $('renderModalBadge').textContent = useHosted ? 'Deployed worker selected' : cfg.endpoint ? 'Custom worker selected' : 'Set up a worker';
+      $('renderModalBadge').classList.toggle('tag-safe', useHosted || Boolean(cfg.endpoint));
+      $('btnUseRenderWorker').disabled = useHosted || !hasHostedWorker;
+      $('btnTestRenderQuick').disabled = !hasHostedWorker;
+      $('wasmModalBadge').textContent = wasmReady ? 'Ready' : wasmSupported ? 'Quick default' : 'Unsupported in this browser';
+      $('liveEngineStatusDesc').textContent = wasmSupported
+        ? 'Run a Quick calculation in your browser for skill damage, defences and What-If modifiers.'
+        : 'Quick calculation requires browser support for WebAssembly and Web Workers.';
     }
 
     function openEngineModal() {
@@ -1825,27 +1798,13 @@
 
     if ($('btnUseRenderWorker')) {
       $('btnUseRenderWorker').addEventListener('click', () => {
-        const url = PoB2LiveEngine.HOSTED_AWS_ENDPOINT;
-        PoB2LiveEngine.saveConfig(url, '');
-        if (PoB2LiveEngine.warmUp) PoB2LiveEngine.warmUp(url);
-        if ($('engineEndpointInput')) $('engineEndpointInput').value = url;
-        if ($('engineTokenInput')) $('engineTokenInput').value = '';
-        refreshEngineStatusUi();
-        const resEl = $('engineTestResult');
-        resEl.style.color = '#8ee0b2';
-        resEl.textContent = 'Switched to the native LuaJIT server. The first calculation may take longer while PoB starts.';
-      });
-    }
-
-    if ($('btnSwitchToWasmQuick')) {
-      $('btnSwitchToWasmQuick').addEventListener('click', () => {
         PoB2LiveEngine.saveConfig('', '');
-        if ($('engineEndpointInput')) $('engineEndpointInput').value = '';
-        if ($('engineTokenInput')) $('engineTokenInput').value = '';
+        $('engineEndpointInput').value = '';
+        $('engineTokenInput').value = '';
         refreshEngineStatusUi();
         const resEl = $('engineTestResult');
         resEl.style.color = '#8ee0b2';
-        resEl.textContent = 'Switched back to 100% local In-Browser WASM Engine (Default).';
+        resEl.textContent = 'Go deeper will use the deployed LuaJIT worker.';
       });
     }
 
@@ -1876,7 +1835,7 @@
         PoB2LiveEngine.saveConfig($('engineEndpointInput').value, $('engineTokenInput').value);
         refreshEngineStatusUi();
         $('engineTestResult').style.color = '#8ee0b2';
-        $('engineTestResult').textContent = 'External worker override saved in this browser.';
+        $('engineTestResult').textContent = 'Go deeper will use the saved worker.';
       });
     }
 
@@ -1887,7 +1846,7 @@
         $('engineTokenInput').value = '';
         refreshEngineStatusUi();
         $('engineTestResult').style.color = '#8ee0b2';
-        $('engineTestResult').textContent = 'Switched back to zero-config In-Browser WASM Engine.';
+        $('engineTestResult').textContent = PoB2LiveEngine.HOSTED_AWS_ENDPOINT ? 'Go deeper will use the deployed LuaJIT worker.' : 'The custom LuaJIT worker was cleared.';
       });
     }
 
@@ -1939,7 +1898,6 @@
             .filter(Boolean);
 
           const data = await PoB2LiveEngine.runLiveCalculation(currentBuild.raw_xml, {
-            mode: currentMode,
             whatIfMods,
             includeGroups: true,
             includeFlasksOff: true,
@@ -2013,8 +1971,7 @@
 
           lastLiveCalcData = data;
           if ($('liveCalcMeta')) {
-            const modeLabel = PoB2LiveEngine.getMode() === 'http' ? 'Native LuaJIT HTTP Worker' : 'In-Browser WASM Engine';
-            $('liveCalcMeta').textContent = `Calculated via ${modeLabel} · ${groups.length} skill row${groups.length === 1 ? '' : 's'}${whatIfs.length ? ` · ${whatIfs.length} What-If result${whatIfs.length === 1 ? '' : 's'}` : ''}`;
+            $('liveCalcMeta').textContent = `Quick · Browser WASM ${data.pob2_commit || ''} · ${groups.length} skill row${groups.length === 1 ? '' : 's'}${whatIfs.length ? ` · ${whatIfs.length} What-If result${whatIfs.length === 1 ? '' : 's'}` : ''}`;
           }
 
           // Render Flasks & Charms OFF stress-test strip

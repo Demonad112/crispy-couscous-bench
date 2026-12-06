@@ -19,13 +19,13 @@
     { id: '', label: "Build's saved config", overrides: {}, rank: true,
       copy: "Uses the enemy settings saved in your build, so the numbers match what you see in Path of Building." },
     { id: 'None', label: 'Normal monster', overrides: { enemyIsBoss: 'None' }, rank: true, words: 'against a normal monster',
-      copy: "An ordinary map monster. Good for judging how fast you clear and how you hold up in regular maps." },
+      copy: "Uses PoB's normal enemy tier and keeps the rest of your saved settings." },
     { id: 'Boss', label: 'Standard boss', overrides: { enemyIsBoss: 'Boss' }, rank: true, words: 'against a standard boss',
-      copy: "A regular boss: +30% elemental resistances, more armour and evasion than a monster. Expect less damage dealt than on a normal monster." },
+      copy: "Uses PoB's standard boss tier and keeps the rest of your saved settings." },
     { id: 'Pinnacle', label: 'Pinnacle boss', overrides: { enemyIsBoss: 'Pinnacle' }, rank: true, words: 'against a Pinnacle boss',
       copy: "An endgame Guardian or Pinnacle boss: +50% elemental resistances and it hits harder and penetrates. The usual test for 'can I beat this fight?'." },
     { id: 'Uber', label: 'Uber Pinnacle boss', overrides: { enemyIsBoss: 'Uber' }, rank: true, words: 'against an Uber Pinnacle boss',
-      copy: "The hardest tier: Pinnacle resistances, tougher defences, 70% less damage taken, and the biggest hits. If you survive this, you survive anything." },
+      copy: "Uses PoB's Uber Pinnacle tier. Your saved build and other settings still apply." },
     { id: 'Pinnacle85', label: 'Pinnacle boss, level 85', overrides: { enemyIsBoss: 'Pinnacle', enemyLevel: 85 }, words: 'against a level-85 Pinnacle boss',
       copy: "A Pinnacle boss at the maximum enemy level (85). It is harder to evade and hits harder than the level the game assumes for your character." },
     { id: 'Unresisted', label: 'Unresisted enemy (0% resists)', overrides: { enemyIsBoss: 'Pinnacle', ...ELE(0) }, words: 'against an enemy with 0% elemental resistance',
@@ -36,6 +36,11 @@
   const presetById = (id) => PRESETS.find((p) => p.id === id) || PRESETS[0];
   const presetOptions = (rankOnly) => PRESETS.filter((p) => !rankOnly || p.rank)
     .map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
+
+  const MAX_HITS = Object.fromEntries(['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos']
+    .map((type) => [`${type}MaximumHitTaken`, `${type} max hit`]));
+  const VERIFY_STATS = { FullDPS: 'Full DPS', TotalDPS: 'Main skill DPS', CombinedDPS: 'Main skill combined DPS',
+    AverageDamage: 'Average damage', TotalEHP: 'Effective hit pool', ...MAX_HITS };
 
   const CARDS = {
     ehp: {
@@ -59,6 +64,7 @@
   const state = {}; // per card: { controller, ticker }
 
   function num(v) {
+    if (v == null || v === '') return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
   }
@@ -68,7 +74,8 @@
   }
 
   function fmt(v) {
-    if (v === null || v === undefined) return '—';
+    if (v === 'inf' || v === '-inf') return v === 'inf' ? '∞' : '−∞';
+    if (!Number.isFinite(v)) return '—';
     const a = Math.abs(v);
     if (a >= 1e6) return `${(v / 1e6).toFixed(2)}M`;
     if (a >= 1e4) return `${(v / 1e3).toFixed(1)}k`;
@@ -81,6 +88,8 @@
     if (!groups.length) return null;
     const main = ((b && b.skills) || []).find((s) => s.is_main);
     const rows = main ? groups.filter((g) => g.xml_index === main.group) : [];
+    const selected = rows.find((g) => g.skill === main.active_skill);
+    if (selected) return num(selected.combined_dps);
     const pool = rows.length ? rows : groups;
     return Math.max(...pool.map((g) => num(g.combined_dps) || 0));
   }
@@ -100,6 +109,9 @@
   // Scenario controls are an Advanced-level feature (D17): below it they're hidden and never sent.
   function applyLevel() {
     document.querySelectorAll('[data-go-deeper] .gd-scenario').forEach((el) => { el.hidden = !isAdvanced(); });
+    document.querySelectorAll('[data-gd-scope]').forEach((el) => {
+      el.hidden = !isAdvanced() || !el.querySelector('input');
+    });
   }
 
   function wirePresetCopy(root) {
@@ -113,7 +125,7 @@
     const overrides = { ...presetById(root.querySelector('[data-gd-boss]').value).overrides };
     if (levelRaw !== '') {
       const lvl = Math.round(Number(levelRaw));
-      if (Number.isFinite(lvl) && lvl >= 1 && lvl <= 100) overrides.enemyLevel = lvl;
+      if (Number.isFinite(lvl) && lvl >= 1 && lvl <= 85) overrides.enemyLevel = lvl;
     }
     return overrides;
   }
@@ -150,26 +162,61 @@
       <div class="go-deeper" data-go-deeper="${key}">
         <div class="gd-banner" data-gd-banner hidden></div>
         <div class="gd-controls">
-          <button type="button" class="btn btn-secondary btn-sm" data-gd-run>Go deeper (~45 s)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-gd-calculate>Calculate Quick</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-gd-run>Go deeper: ${key === 'ehp' ? 'check defences' : 'check main skill'}</button>
+          ${key === 'dps' ? '<button type="button" class="btn btn-secondary btn-sm" data-gd-full>Go deeper: Full DPS</button>' : ''}
           <label class="gd-scenario">Scenario
             <select data-gd-boss aria-label="${esc(card.title)} scenario">${presetOptions(false)}</select>
           </label>
           <label class="gd-scenario">Enemy level
-            <input type="number" min="1" max="100" step="1" inputmode="numeric" data-gd-level placeholder="saved" aria-label="${esc(card.title)} enemy level" />
+            <input type="number" min="1" max="85" step="1" inputmode="numeric" data-gd-level placeholder="saved" aria-label="${esc(card.title)} enemy level" />
           </label>
           <p class="gd-preset-copy gd-scenario" data-gd-preset-copy>${esc(PRESETS[0].copy)}</p>
         </div>
         <div class="gd-status" data-gd-status role="status" aria-live="polite"></div>
         <div class="gd-result" data-gd-result hidden>
-          <div class="gd-row">
-            <span class="gd-cell"><span class="gd-k">Quick</span><strong data-gd-quick>—</strong><span class="gd-label" data-gd-quick-label></span></span>
-            <span class="gd-arrow" aria-hidden="true">→</span>
-            <span class="gd-cell"><span class="gd-k">In-depth</span><strong data-gd-deep>—</strong><span class="gd-label" data-gd-deep-label></span></span>
-          </div>
-          <div class="gd-bar" aria-hidden="true"><span data-gd-bar></span></div>
+          ${key === 'ehp' ? '<details data-gd-hit-row hidden><summary>Quick maximum hits by damage type</summary><div data-gd-quick-hits></div></details>' : ''}
+          <p class="gd-line" data-gd-quick-row hidden>Quick ${esc(card.title)}: <strong data-gd-quick>—</strong> <span class="gd-label" data-gd-quick-label></span></p>
           <p class="gd-line" data-gd-line></p>
+          <p class="gd-hint" data-gd-why hidden></p>
+          <details data-gd-details hidden>
+            <summary>Before and after</summary>
+            <p>In-depth ${esc(card.title)}: <strong data-gd-deep>—</strong> <span class="gd-label" data-gd-deep-label></span></p>
+            <div data-gd-observations></div>
+          </details>
         </div>
       </div>`;
+  }
+
+  function snapshotArea(key) {
+    return `<div ${key === 'verify' ? 'class="go-deeper" ' : ''}data-gd-snapshot="${key}">
+      ${key === 'verify' ? '<button type="button" class="btn btn-secondary btn-sm" data-gd-verify>Go deeper: fresh verification</button>' : ''}
+      ${key === 'modifiers' ? '<button type="button" class="btn btn-secondary btn-sm" data-gd-modifiers>Go deeper: recheck What-If and flask effects</button>' : ''}
+      ${key === 'full' ? '<details data-gd-scope hidden><summary>Choose Full DPS skill groups</summary><div class="wb-scope-list"></div></details>' : ''}
+      <button type="button" class="btn btn-ghost btn-sm" data-gd-cancel hidden>Stop waiting</button>
+      <div class="gd-status" data-gd-status role="status"></div>
+      <div data-gd-result hidden>
+        <p class="gd-line" data-gd-line></p>
+        <p class="gd-hint" data-gd-why></p>
+        <details><summary>Before and after</summary><div data-gd-observations></div></details>
+      </div>
+    </div>`;
+  }
+
+  function numericTable(metrics, before, after, fromLabel, toLabel) {
+    const rows = Object.entries(metrics).filter(([metric]) => before?.[metric] != null || after?.[metric] != null);
+    if (!rows.length) return '';
+    return `<div class="table-scroll"><table class="data-table">
+      <thead><tr><th scope="col">Metric</th><th scope="col">${esc(fromLabel)}</th><th scope="col">${esc(toLabel)}</th><th scope="col">Change</th></tr></thead>
+      <tbody>${rows.map(([metric, label]) => {
+        const from = before?.[metric], to = after?.[metric];
+        const change = Number.isFinite(from) && Number.isFinite(to) ? pct(from, to) : null;
+        const exact = (value) => Number.isFinite(value) ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : fmt(value);
+        const tone = change > 0 ? 'wb-delta-pos' : change < 0 ? 'wb-delta-neg' : '';
+        return `<tr><th scope="row">${esc(label)}</th><td>${exact(from)}</td><td>${exact(to)}</td>
+          <td class="${tone}">${change === null ? '—' : signedPct(change)}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
   }
 
   function ensureArea(key) {
@@ -181,6 +228,15 @@
       anchor.insertAdjacentHTML('afterend', areaHtml(key));
       root = panel.querySelector(`[data-go-deeper="${key}"]`);
       root.querySelector('[data-gd-run]').addEventListener('click', () => run(key));
+      root.querySelector('[data-gd-calculate]').addEventListener('click', () => calculateQuick(key, root));
+      if (key === 'dps') {
+        root.insertAdjacentHTML('afterend', snapshotArea('full'));
+        root.querySelector('[data-gd-full]').addEventListener('click', () => runSnapshot('full'));
+        const full = root.nextElementSibling;
+        full.querySelector('[data-gd-scope]').addEventListener('change', () => {
+          full.querySelector('[data-gd-result]').hidden = true;
+        });
+      }
       wirePresetCopy(root);
       applyLevel();
     }
@@ -217,6 +273,18 @@
     const root = ensureArea(key);
     if (!root) return;
     root.querySelector('[data-gd-result]').hidden = true;
+    root.querySelector('[data-gd-quick-row]').hidden = true;
+    const hits = root.querySelector('[data-gd-hit-row]');
+    if (hits) {
+      hits.hidden = true;
+      hits.open = false;
+    }
+    root.querySelector('[data-gd-details]').hidden = true;
+    root.querySelector('[data-gd-details]').open = false;
+    root.querySelector('[data-gd-line]').textContent = '';
+    root.querySelector('[data-gd-why]').hidden = true;
+    root.querySelector('[data-gd-calculate]').disabled = false;
+    root.querySelector('[data-gd-calculate]').textContent = 'Calculate Quick';
     root.querySelector('[data-gd-status]').innerHTML = '';
     root.querySelector('[data-gd-banner]').hidden = true;
     root.querySelector('[data-gd-run]').disabled = false;
@@ -227,7 +295,7 @@
 
   function plainError(err) {
     const msg = String((err && err.message) || err || '');
-    if (/timed out/i.test(msg)) return 'The Lua engine did not answer within 90 s. It may still be waking up after being idle; retrying usually works.';
+    if (/timed out/i.test(msg)) return 'The Lua engine took too long to finish. Retry in a few seconds.';
     if (/INVALID_CONFIG/.test(msg)) return `The scenario was rejected: ${msg.replace(/^.*INVALID_CONFIG:\s*/, '')}`;
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return "Couldn't reach the Lua engine. Check your connection, then retry.";
     return `The Lua engine couldn't finish: ${msg || 'unknown error'}`;
@@ -264,7 +332,8 @@
 
   const PHASE_WORDS = {
     connecting: 'Contacting the Lua engine…',
-    waking: 'Waking the Lua engine (the free host sleeps after 15 min idle)…',
+    waking: 'Waiting for the Lua worker to respond…',
+    queued: 'Waiting in the Lua worker queue…',
     starting: 'Starting PoB in Lua…',
     retrying: 'Waking the Lua engine, retrying…',
   };
@@ -323,7 +392,9 @@
   }
 
   function deepRequestWithWake(path, body, signal, onPhase) {
-    return withWake((timeoutMs) => global.PoB2LiveEngine.runDeepRequest(path, body, { signal, timeoutMs }), signal, onPhase);
+    return withWake((timeoutMs) => global.PoB2LiveEngine.runDeepRequest(path, body, {
+      signal, timeoutMs, onJobStatus: (status) => onPhase(status === 'queued' ? 'queued' : 'running'),
+    }), signal, onPhase);
   }
 
   // Progress ticker shared by every Go deeper area: returns { phase(name, health), stop }.
@@ -344,14 +415,163 @@
     };
   }
 
-  // Pre-wake on intent (Batch 9): hovering or focusing a Go deeper button, or loading a build / switching level at
-  // Intermediate or above. Not at Beginner, and never on page load, so the shared 750 free hours aren't spent on visits
-  // that never reach Lua. warmUp() dedupes for a few minutes.
-  function prewake() {
-    const eng = global.PoB2LiveEngine;
-    if (build && eng && eng.warmUp) eng.warmUp();
+  async function calculateQuick(key, root) {
+    const myBuild = build;
+    const btn = root.querySelector('[data-gd-calculate]');
+    btn.disabled = true;
+    const hadError = btn.textContent === 'Retry Quick';
+    btn.textContent = 'Calculating Quick…';
+    try {
+      const calc = await quick();
+      if (myBuild === build) {
+        showQuick(root, CARDS[key], CARDS[key].pick(calc, myBuild), calc);
+        if (hadError && !state[key]) root.querySelector('[data-gd-status]').textContent = '';
+      }
+    } catch (error) {
+      if (myBuild === build) btn.textContent = 'Retry Quick';
+      if (myBuild === build && !state[key]) root.querySelector('[data-gd-status]').textContent = error.message;
+    } finally {
+      if (myBuild === build) {
+        if (btn.textContent !== 'Retry Quick') btn.textContent = 'Calculate Quick';
+        btn.disabled = false;
+      }
+    }
   }
-  const levelWantsLua = () => ['intermediate', 'advanced'].includes(document.documentElement.dataset.level);
+
+  function offerRetry(status, error, retry) {
+    status.innerHTML = `<span class="gd-error">${esc(plainError(error))}</span> <button type="button" class="btn btn-ghost btn-sm" data-gd-retry>Retry</button>`;
+    status.querySelector('[data-gd-retry]').addEventListener('click', retry);
+  }
+
+  async function runNativeCard(key, task, calculate) {
+    const source = build;
+    const root = document.querySelector(`[data-gd-snapshot="${key}"]`);
+    const btn = document.querySelector(`[data-gd-${key}]`);
+    if (!source?.raw_xml || !root || !btn || state[key]) return;
+    const status = root.querySelector('[data-gd-status]');
+    const cancel = root.querySelector('[data-gd-cancel]');
+    const scope = root.querySelector('[data-gd-scope]');
+    const controller = new AbortController();
+    const { signal } = controller;
+    const t = ticker(status, task);
+    state[key] = { controller, ticker: t };
+    btn.disabled = true;
+    if (scope) scope.inert = true;
+    cancel.hidden = false;
+    cancel.onclick = () => {
+      controller.abort();
+      t.stop();
+      status.textContent = 'Stopped waiting for LuaJIT.';
+    };
+    try {
+      const render = await calculate(source, root, signal, t.phase);
+      if (signal.aborted || source !== build) return;
+      render();
+      root.querySelector('[data-gd-result]').hidden = false;
+      status.textContent = '';
+    } catch (error) {
+      if (!signal.aborted && source === build) offerRetry(status, error, () => runNativeCard(key, task, calculate));
+    } finally {
+      t.stop();
+      if (state[key]?.controller === controller) delete state[key];
+      if (source === build) {
+        btn.disabled = false;
+        if (scope) scope.inert = false;
+        cancel.hidden = true;
+        cancel.onclick = null;
+      }
+    }
+  }
+
+  function runSnapshot(key) {
+    const full = key === 'full';
+    const task = full ? 'Calculating configured Full DPS…' : 'Reimporting this build in a fresh Lua session…';
+    return runNativeCard(key, task, async (source, root, signal, phase) => {
+      const quickBaseline = full
+        ? calculateQuick('dps', document.querySelector('[data-go-deeper="dps"]'))
+        : global.PoB2LiveEngine.runWasmParity(source.raw_xml, signal).catch(() => null);
+      const scope = full && isAdvanced() ? Object.fromEntries([...root.querySelectorAll('[data-gd-group]')]
+        .filter((input) => input.checked !== (input.dataset.imported === 'true'))
+        .map((input) => [input.dataset.gdGroup, input.checked])) : {};
+      const request = { xml: source.raw_xml, operation: full ? 'parity' : 'verify', scope };
+      const response = await deepRequestWithWake('/api/workbench', request, signal, phase);
+      const browser = await quickBaseline;
+      return () => renderSnapshot(root, source, response, browser, full, Object.keys(scope).length > 0);
+    });
+  }
+
+  function renderSnapshot(root, source, response, browser, full, hasScope) {
+    const native = response.baseline;
+    if (!native?.stats) throw new Error('The worker returned no build statistics.');
+    const label = `LuaJIT · ${response.pob_commit?.slice(0, 7) || DEFAULT_REV}`;
+    const line = root.querySelector('[data-gd-line]');
+    const why = root.querySelector('[data-gd-why]');
+    const details = root.querySelector('[data-gd-observations]');
+    if (full) {
+      line.textContent = native.stats.FullDPS > 0
+        ? `Configured Full DPS is ${fmt(native.stats.FullDPS)}.` : 'PoB returned no positive Full DPS for this build.';
+      why.textContent = hasScope
+        ? 'LuaJIT rebuilt Full DPS using your selected skill groups. Quick shows the main skill.'
+        : 'Full DPS uses the skills and counts included in your saved PoB configuration. Quick shows the main skill.';
+      const current = numericTable({ FullDPS: 'Full DPS' }, { FullDPS: num(source.stats?.FullDPS) }, native.stats, 'Saved export', label);
+      const contributions = (native.contributions || []).map((row) => `<li>${esc(row.name)} × ${esc(row.count)} · ${fmt(row.total)} DPS</li>`).join('');
+      details.innerHTML = current + (contributions ? `<ul>${contributions}</ul>` : '');
+    } else {
+      const metrics = Object.keys(VERIFY_STATS).filter((metric) => browser?.stats?.[metric] != null && native.stats[metric] != null);
+      const differences = metrics.filter((metric) => !global.PoB2ParityCompare.equivalent(browser.stats[metric], native.stats[metric]));
+      const revisionsMatch = browser?.pob2_commit && browser.pob2_commit === response.pob_commit;
+      const browserContext = browser?.context;
+      const nativeContext = native.context;
+      const config = browserContext?.config || {};
+      const nativeConfig = nativeContext?.config || {};
+      const contextMatch = browserContext && nativeContext
+        && JSON.stringify(browserContext.groups) === JSON.stringify(nativeContext.groups)
+        && ['main_group', 'config_set', 'skill_set', 'item_set', 'tree_set'].every((key) => browserContext[key] === nativeContext[key])
+        && Object.keys(config).length === Object.keys(nativeConfig).length
+        && Object.keys(config).every((key) => config[key] === nativeConfig[key]);
+      line.textContent = 'LuaJIT finished a fresh recalculation.';
+      why.textContent = 'The original build was reimported in LuaJIT. A browser comparison was unavailable.';
+      if (metrics.length && !revisionsMatch) {
+        why.textContent = 'The browser and worker used different PoB revisions.';
+      } else if (metrics.length && !contextMatch) {
+        why.textContent = 'The browser and worker used different build selections.';
+      } else if (metrics.length) {
+        line.textContent = differences.length ? `${differences.length} of ${metrics.length} metrics differ after a fresh reimport.`
+          : `Fresh verification matched all ${metrics.length} metrics.`;
+        why.textContent = 'LuaJIT reloaded the original build from scratch and compared the figures with browser WASM.';
+      }
+      details.innerHTML = numericTable(VERIFY_STATS, browser?.stats, native.stats,
+        browser ? `WASM · ${browser.pob2_commit?.slice(0, 7) || wasmRev()}` : 'Quick unavailable', label);
+    }
+  }
+
+  function runModifiers() {
+    return runNativeCard('modifiers', 'Checking the saved build and temporary changes in LuaJIT…', async (source, root, signal, phase) => {
+      const whatIf = document.getElementById('whatIfInput').value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const response = await deepRequestWithWake('/api/calc', { xml: source.raw_xml, include_groups: whatIf.length > 0,
+        include_flasks_off: true, what_if_mods: whatIf }, signal, phase);
+      return () => renderModifiers(root, source, response);
+    });
+  }
+
+  function renderModifiers(root, source, response) {
+    const rows = response.what_if_results || [];
+    const combined = rows.find((row) => row.combined) || rows[0];
+    const ehp = pct(num(response.defences_live?.TotalEHP), num(response.flasks_off_defences?.TotalEHP));
+    root.querySelector('[data-gd-line]').textContent = combined
+      ? `${combined.label}: ${signedPct(combined.dps_delta_pct)} main skill DPS and ${signedPct(combined.ehp_delta_pct)} effective hit pool.`
+      : ehp === null ? 'LuaJIT completed the defence check.' : `With flasks and charms off: ${signedPct(ehp)} effective hit pool.`;
+    root.querySelector('[data-gd-why]').textContent = 'LuaJIT recalculated temporary modifiers and switched flask and charm effects off in a separate run.';
+    const main = source.skills?.find((skill) => skill.is_main);
+    const savedSkill = response.groups?.find((row) => row.xml_index === main?.group && row.skill === main?.active_skill);
+    const before = response.what_if_baseline || { dps: savedSkill?.combined_dps, ehp: response.defences_live?.TotalEHP };
+    const revision = response.pob2_commit?.slice(0, 7) || DEFAULT_REV;
+    root.querySelector('[data-gd-observations]').innerHTML = '<h4>Flasks and charms</h4>' +
+      numericTable({ ...MAX_HITS, TotalEHP: 'Effective hit pool' },
+        response.defences_live, response.flasks_off_defences, 'Saved state', `Off · LuaJIT ${revision}`) +
+      rows.map((row) => `<h4>${esc(row.label)}</h4>${numericTable({ dps: 'Main skill DPS', ehp: 'Effective hit pool' },
+        before, { dps: row.new_dps, ehp: row.new_ehp }, 'Before', `After · LuaJIT ${revision}`)}`).join('');
+  }
 
   async function run(key) {
     if (!build || !build.raw_xml || !global.PoB2LiveEngine) return;
@@ -360,6 +580,8 @@
     stop(key);
     const myBuild = build;
     const overrides = scenarioOf(root);
+    const level = root.querySelector('[data-gd-level]');
+    if (isAdvanced() && !level.reportValidity()) return;
     const btn = root.querySelector('[data-gd-run]');
     const status = root.querySelector('[data-gd-status]');
     const result = root.querySelector('[data-gd-result]');
@@ -372,30 +594,38 @@
     const quickRun = quick().then((calc) => {
       if (myBuild !== build) return null;
       const q = card.pick(calc, myBuild);
-      showQuick(root, card, q, calc && calc.pob2_commit);
-      return q;
-    }, () => null);
+      showQuick(root, card, q, calc);
+      return { value: q, calc };
+    }, () => ({ value: null, calc: null }));
     try {
-      const [deepCalc, q] = await Promise.all([
+      const [deepCalc, { value: q, calc }] = await Promise.all([
         deepCalcWithWake(myBuild.raw_xml, overrides, controller.signal, t.phase),
         quickRun,
       ]);
       if (myBuild !== build) return;
       const deep = card.pick(deepCalc, myBuild);
       const rev = deepCalc && deepCalc.pob2_commit ? String(deepCalc.pob2_commit).slice(0, 7) : DEFAULT_REV;
+      const revDiffers = calc?.pob2_commit && String(calc.pob2_commit).slice(0, 7) !== rev;
       result.hidden = false;
       root.querySelector('[data-gd-deep]').textContent = fmt(deep);
       root.querySelector('[data-gd-deep-label]').textContent = `Lua · ${rev}`;
-      root.querySelector('[data-gd-line]').textContent = deltaLine(card, q, deep, overrides);
-      const p = pct(q, deep);
-      const bar = root.querySelector('[data-gd-bar]');
-      bar.style.width = `${Math.min(100, Math.abs(p || 0))}%`;
-      bar.className = p > PARITY_PCT ? 'is-up' : p < -PARITY_PCT ? 'is-down' : 'is-same';
+      root.querySelector('[data-gd-line]').textContent = revDiffers
+        ? `In-depth ${card.noun} is ${fmt(deep)}. The engines used different PoB revisions.`
+        : deltaLine(card, q, deep, overrides);
+      const why = root.querySelector('[data-gd-why]');
+      why.textContent = Object.keys(overrides).length
+        ? 'LuaJIT applied the selected enemy settings to the saved build.'
+        : 'Both engines recalculated the same saved build settings.';
+      why.hidden = false;
+      root.querySelector('[data-gd-details]').hidden = false;
+      root.querySelector('[data-gd-observations]').innerHTML = key === 'ehp'
+        ? numericTable({ ...MAX_HITS, TotalEHP: 'Effective hit pool' }, calc?.defences_live, deepCalc.defences_live, 'Quick', 'In-depth') +
+          '<p>Max hit is the largest single hit you can survive. Effective hit pool models durability across repeated hits.</p>'
+        : numericTable({ CombinedDPS: card.title }, { CombinedDPS: q }, { CombinedDPS: deep }, 'Quick', 'In-depth');
       status.innerHTML = '';
     } catch (err) {
       if (myBuild !== build || controller.signal.aborted) return;
-      status.innerHTML = `<span class="gd-error">${esc(plainError(err))}</span> <button type="button" class="btn btn-ghost btn-sm" data-gd-retry>Retry</button>`;
-      status.querySelector('[data-gd-retry]').addEventListener('click', () => run(key));
+      offerRetry(status, err, () => run(key));
     } finally {
       t.stop();
       if (state[key] && state[key].controller === controller) delete state[key];
@@ -403,17 +633,25 @@
     }
   }
 
-  function showQuick(root, card, q, commit) {
+  function showQuick(root, card, q, calc) {
+    const commit = calc.pob2_commit;
     const rev = commit ? String(commit).slice(0, 7) : wasmRev();
     root.querySelector('[data-gd-result]').hidden = false;
+    root.querySelector('[data-gd-quick-row]').hidden = false;
     root.querySelector('[data-gd-quick]').textContent = fmt(q);
     root.querySelector('[data-gd-quick-label]').textContent = `WASM · ${rev}`;
+    const hits = root.querySelector('[data-gd-hit-row]');
+    if (hits && calc.defences_live) {
+      hits.querySelector('[data-gd-quick-hits]').innerHTML = `<ul>${Object.entries(MAX_HITS).map(([key, label]) =>
+        `<li>${esc(label)} · ${fmt(num(calc.defences_live[key]))}</li>`).join('')}</ul>`;
+      hits.hidden = false;
+    }
     // Version banner: the stats PoB saved in the XML disagree with what rev 5b1fd93 computes.
     const saved = num(build && build.stats && build.stats[card.xmlKey]);
     const p = saved > 0 && q !== null ? pct(saved, q) : null;
     const banner = root.querySelector('[data-gd-banner]');
     if (p !== null && Math.abs(p) > VERSION_DIFF_PCT) {
-      banner.textContent = `Your PoB version differs. Numbers here use PoB 2 rev ${rev} (your saved ${card.noun} was ${fmt(saved)}).`;
+      banner.textContent = `This export saved ${fmt(saved)} ${card.noun}. Quick recalculated it using PoB 2 rev ${rev}.`;
       banner.hidden = false;
     } else {
       banner.hidden = true;
@@ -501,11 +739,12 @@
         <div class="gd-status" data-gd-status role="status" aria-live="polite"></div>
         <div class="gd-result" data-gd-result hidden>
           <p class="gd-line" data-gd-line></p>
-          <div class="table-scroll"><table class="data-table gd-rank-table">
+          <p class="gd-hint">The browser added each support as a trial. LuaJIT tests it in an occupied socket.</p>
+          <details><summary>Before and after</summary><div class="table-scroll"><table class="data-table gd-rank-table">
             <thead><tr><th>Pick</th><th class="num">Quick <span class="gd-label" data-gd-quick-label></span></th><th class="num">In-depth <span class="gd-label" data-gd-deep-label></span></th><th>Lua says</th></tr></thead>
             <tbody data-gd-rank-rows></tbody>
           </table></div>
-          <ul class="gd-notes" data-gd-notes></ul>
+          <ul class="gd-notes" data-gd-notes></ul></details>
         </div>
       </div>`;
   }
@@ -719,10 +958,32 @@
   function onBuildLoaded(b) {
     if (b === build) return;
     build = b;
-    if (typeof document !== 'undefined' && levelWantsLua()) prewake();
     quickPromise = null;
     Object.keys(CARDS).forEach(reset);
-    ['rank', 'config'].forEach(stop);
+    ['rank', 'config', 'full', 'verify', 'modifiers'].forEach(stop);
+    const anchor = document.getElementById('liveVerifyAnchor');
+    if (anchor && !anchor.firstElementChild) {
+      anchor.innerHTML = snapshotArea('verify') + snapshotArea('modifiers');
+      anchor.querySelector('[data-gd-verify]').addEventListener('click', () => runSnapshot('verify'));
+      anchor.querySelector('[data-gd-modifiers]').addEventListener('click', runModifiers);
+    }
+    document.querySelectorAll('[data-gd-snapshot]').forEach((root) => {
+      root.querySelector('[data-gd-result]').hidden = true;
+      root.querySelector('[data-gd-status]').textContent = '';
+      root.querySelector('[data-gd-result] details').open = false;
+      root.querySelector('[data-gd-cancel]').hidden = true;
+      const options = root.querySelector('[data-gd-scope]');
+      if (options) {
+        options.open = false;
+        options.inert = false;
+        const groups = (b.skills || []).filter((skill) => skill.enabled && skill.gems.some((gem) => !gem.is_support));
+        options.querySelector('.wb-scope-list').innerHTML = groups.map((skill) => `<label><input type="checkbox"
+          data-gd-group="${esc(skill.group)}" data-imported="${skill.include_in_full_dps}"${skill.include_in_full_dps ? ' checked' : ''}>
+          ${esc(skill.active_skill)} · group ${esc(skill.group)}</label>`).join('');
+      }
+    });
+    applyLevel();
+    document.querySelectorAll('[data-gd-full], [data-gd-verify], [data-gd-modifiers]').forEach((button) => { button.disabled = false; });
     rankData = null;
     const rank = document.querySelector('[data-go-deeper="rank"]');
     if (rank) rank.hidden = true;
@@ -735,10 +996,7 @@
   }
 
   if (typeof document !== 'undefined') {
-    document.addEventListener('pob2:level', () => { applyLevel(); if (levelWantsLua()) prewake(); });
-    const onIntent = (e) => { if (e.target && e.target.closest && e.target.closest('[data-gd-run]')) prewake(); };
-    document.addEventListener('pointerover', onIntent);
-    document.addEventListener('focusin', onIntent);
+    document.addEventListener('pob2:level', applyLevel);
   }
   global.PoB2GoDeeper = {
     onBuildLoaded, run, offerRankCheck, runRankCheck, runConfigPlan,
