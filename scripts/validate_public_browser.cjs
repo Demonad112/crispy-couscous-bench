@@ -27,7 +27,7 @@ async function main() {
         body: `window.POB2_HOSTED_AWS_ENDPOINT = ${JSON.stringify(api)};`,
       }));
     }
-    await page.goto(SITE);
+    await page.goto(`${SITE}?release-smoke=${Date.now()}`);
     await page.waitForFunction(() => window.PoB2LiveEngine);
     assert.equal(await page.evaluate(() => window.PoB2LiveEngine.HOSTED_AWS_ENDPOINT), api);
 
@@ -56,7 +56,22 @@ async function main() {
     await advisor.getByText('Browser calculation', { exact: true }).waitFor();
     await page.locator('[data-tab="skills"]').click();
     await page.locator('#btnRunLiveCalc').click();
-    await page.locator('#liveCalcMeta').filter({ hasText: /Quick · Browser WASM/ }).waitFor();
+    try {
+      await page.waitForFunction(() => {
+        const meta = document.getElementById('liveCalcMeta');
+        const error = document.getElementById('liveEngineError');
+        return meta?.textContent || (error?.textContent && !error.hidden);
+      }, undefined, { timeout: 60_000 });
+      await page.locator('#liveCalcMeta').filter({ hasText: /Quick · Browser WASM/ }).waitFor({ timeout: 3000 });
+    } catch (error) {
+      const details = await page.evaluate(() => ({
+        app: [...document.scripts].find((script) => new URL(script.src, location.href).pathname.endsWith('/js/app.js'))?.src,
+        mode: window.PoB2LiveEngine.getMode(),
+        meta: document.getElementById('liveCalcMeta')?.textContent,
+        status: document.getElementById('liveEngineError')?.textContent,
+      }));
+      throw new Error(`Quick calculation did not display its WASM label. ${JSON.stringify(details)}`, { cause: error });
+    }
     assert.equal(nativePosts, 0);
 
     await Promise.all([queued('verify'), page.locator('[data-gd-verify]').click()]);
