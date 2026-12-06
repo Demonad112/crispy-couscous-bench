@@ -230,9 +230,9 @@
   function render() {
     if (!state?.browser) return;
     const { browser, native, targeted, supplied } = state;
-    const result = native || browser;
+    const result = browser;
     const goal = goalFor(result);
-    const rows = native ? result.results : browserRows(state);
+    const rows = browserRows(state);
     const top = distinct(ranked(rows, goal.id), 3);
     const gearRows = rows.filter((row) => row.edits[0].kind === 'gear');
     const gear = distinct(ranked(gearRows, goal.id), 3);
@@ -248,17 +248,17 @@
     const selectedSlot = $('hybridItemSlot')?.value;
     const slotOptions = (browser.equipped || []).map((slot) =>
       `<option${selectedSlot === slot ? ' selected' : ''}>${escape(slot)}</option>`).join('');
-    $('hybridContent').innerHTML = `<p><strong>${native ? 'Deep calculation' : 'Browser calculation'}</strong> ·
+    $('hybridContent').innerHTML = `<p><strong>Browser calculation</strong> ·
       ${escape(result.pob_commit?.slice(0, 7))} · ${goalNames[goal.id]}. ${goal.why}</p>
       <p>${result.results.filter(valid).length} swaps calculated.${result.skipped_trials ? ` ${result.skipped_trials} candidates remain outside this pass.` : ''}</p>
       <div class="hybrid-grid">${top.map((row) => card(row, result, goal.id)).join('') ||
         '<p>No verified improvement for this goal in the tested candidates.</p>'}</div>
-      ${native ? combined(native, goal.id) : ''}
+      ${pairControls(rows, goal.id)}
+      ${native ? nativeResults(native, goal.id) : ''}
       <details ${open('gems')}><summary>Best gem replacements for my skills</summary>
       ${skillOptions(groups, group, state.position)}
       ${groups.map((skill) => {
-        const deepHasSkill = native?.results.some((row) => valid(row) && row.edits[0].group === skill.xml_index);
-        const source = targetedGroup?.xml_index === skill.xml_index ? targeted : deepHasSkill ? native : browser;
+        const source = targetedGroup?.xml_index === skill.xml_index ? targeted : browser;
         const candidates = source.results.filter((row) => row.edits[0]?.group === skill.xml_index);
         const supports = candidates.filter((row) => row.edits[0].kind === 'support');
         const skillGoal = goal.id === 'mapping' ? 'mapping' : 'boss';
@@ -266,7 +266,7 @@
         const alternative = best.slice(1).find((row) => tradeoffs(row, skill.xml_index).join() !== tradeoffs(best[0], skill.xml_index).join());
         const active = candidates.find((row) => row.edits[0].kind === 'active' && valid(row));
         return `<h3>${escape(skill.skill)}</h3>
-          <p>${source === native ? 'Deep calculation' : 'Browser calculation'} · ${supports.filter(valid).length} support swaps checked
+          <p>Browser calculation · ${supports.filter(valid).length} support swaps checked
           ${skill.compatible_supports ? ` out of ${skill.compatible_supports} PoB-compatible choices for the default socket` : ''}.</p>
           <div class="hybrid-grid">${[best[0], alternative].filter(Boolean).map((row) => card(row, source, skillGoal, true)).join('') ||
             '<p>No measured damage improvement for the tested socket. Utility effects may require a separate scenario.</p>'}</div>
@@ -283,26 +283,74 @@
           <button type="submit">Test this item</button></form>` : ''}
         ${supplied?.results[0]?.error ? `<p>${escape(supplied.results[0].error)}</p>` : ''}</details>
       ${rotation(result, open('rotation'))}`;
+    if (state.pairPicks.length > 1) {
+      const selected = (index, fallback) => {
+        const match = state.pairPicks.findIndex((row) => identity(row) === state.pairSelection?.[index]);
+        return match < 0 ? fallback : match;
+      };
+      $('hybridPairFirst').value = selected(0, 0);
+      $('hybridPairSecond').value = selected(1, 1);
+    }
+  }
+
+  function pairControls(rows, goal) {
+    const picks = distinct([...ranked(rows, goal), ...rows.filter(valid)], 12);
+    state.pairPicks = picks;
+    if (picks.length < 2) return '';
+    const options = picks.map((row, index) => `<option value="${index}">${escape(row.names[0])} ·
+      ${escape(row.edits[0].slot || 'skill group ' + row.edits[0].group)}</option>`).join('');
+    return `<details ${state.pairSelection ? 'open' : ''}><summary>Choose two upgrades to test together</summary>
+      <form id="hybridPairForm">
+        <label for="hybridPairFirst">First upgrade</label><select id="hybridPairFirst">${options}</select>
+        <label for="hybridPairSecond">Second upgrade</label><select id="hybridPairSecond">${options}</select>
+        <button type="submit">Go deeper: test this pair</button>
+      </form></details>`;
+  }
+
+  function nativeResults(native, goal) {
+    const rows = distinct(ranked(native.results || [], goal), 3);
+    return `<section aria-label="In-depth upgrades">
+      <p><strong>Deep calculation</strong> · LuaJIT ${escape(native.pob_commit?.slice(0, 7))}
+      ${native.status === 'partial' ? ' · Some trials were skipped.' : ''}</p>
+      ${combined(native, goal)}
+      <details><summary>LuaJIT single upgrades</summary><div class="hybrid-grid">
+        ${rows.map((row) => card(row, native, goal)).join('') || '<p>No single upgrade improved this goal in the tested candidates.</p>'}
+      </div></details></section>`;
   }
 
   function combined(native, goal) {
-    const rows = ranked(native.pairs, goal);
+    const rows = [...ranked(native.pairs, goal), ...native.pairs.filter(valid)];
     if (!rows.length) return native.pairs.some((row) => row.skipped)
       ? '<p>The worker finished the available single swaps before reaching a usable pair.</p>'
-      : '<p>No compatible pair measured a gain for this goal within the tested combinations.</p>';
-    const pair = rows[0];
-    const singles = pair.indices.map((i) => native.results[i - 1]);
-    const pairScore = score(pair, goal);
-    const improves = singles.every((row) => pairScore > score(row, goal));
-    const bestSingle = ranked(native.results, goal)[0];
-    const reordered = bestSingle && !singles.includes(bestSingle) && pairScore > score(bestSingle, goal);
-    return `<details open><summary>Compatible upgrades tested together</summary>
-      <p>${pair.names.map(escape).join(' + ')}. ${improves ? 'The pair improves on either edit alone.' : 'Take the stronger single edit first.'}
-      ${reordered ? 'Consider this pair before the other leading single upgrades if you can make both changes.' : ''}</p>
-      ${profileTable(pair)}<button type="button" data-hybrid-export="${state.exports.push({ row: pair, result: native }) - 1}">Export pair XML</button></details>`;
+      : `<p>${escape(native.pairs.find((row) => row.error)?.error || 'No compatible pair was calculated.')}</p>`;
+    const pairs = [...new Set(rows)];
+    return `<section aria-label="Compatible upgrades tested together"><h3>Compatible upgrades tested together</h3>
+      ${pairs.map((pair) => {
+        const singles = pair.indices.map((i) => native.results[i - 1]);
+        const pairScore = score(pair, goal);
+        const usable = Number.isFinite(pairScore);
+        const improves = usable && singles.every((row) => pairScore > score(row, goal));
+        const baseline = pair.before.boss.stats;
+        const after = pair.profiles.boss.stats;
+        const change = pct(baseline.FullDPS, after.FullDPS) * 100;
+        const signed = baseline.FullDPS > 0 && Number.isFinite(after.FullDPS)
+          ? ` Full DPS ${change >= 0 ? '+' : '−'}${Math.abs(change).toFixed(1)}% against the boss.` : '';
+        return `<article><h4>${pair.names.map(escape).join(' + ')}</h4>
+          <p>${!usable ? escape(pair.rejection || 'Together these edits leave an unmet build requirement.')
+            : improves ? 'The pair improves on either edit alone for your goal.'
+              : 'At least one single edit is as good or better for your goal.'}${signed}</p>
+          <p>LuaJIT recalculated both changes together and compared them with each edit on its own.</p>
+          <details><summary>Before and after</summary><div class="table-scroll"><table class="data-table">
+            <thead><tr><th>Build</th><th>Boss Full DPS</th><th>Boss EHP</th></tr></thead>
+            <tbody>${[['Before', pair.before.boss], ...singles.map((row) => [row.names[0], row.profiles.boss]),
+              ['Both upgrades', pair.profiles.boss]].map(([name, snapshot]) => `<tr><th scope="row">${escape(name)}</th>
+              <td>${format(snapshot.stats.FullDPS)}</td><td>${format(snapshot.stats.TotalEHP)}</td></tr>`).join('')}</tbody>
+          </table></div>
+          ${profileTable(pair)}${usable ? `<button type="button" data-hybrid-export="${state.exports.push({ row: pair, result: native }) - 1}">Export pair XML</button>` : ''}</details></article>`;
+      }).join('')}</section>`;
   }
 
-  async function calculate(view, request, native = false) {
+  async function calculate(view, request, native = false, retry) {
     if (view.abort) view.abort.abort();
     const controller = new AbortController();
     view.abort = controller;
@@ -326,7 +374,16 @@
       }
       return result;
     } catch (error) {
-      if (state === view && view.abort === controller && error.name !== 'AbortError') $('hybridStatus').textContent = error.message;
+      if (state === view && view.abort === controller && error.name !== 'AbortError') {
+        const status = $('hybridStatus');
+        status.textContent = error.message;
+        if (retry) {
+          const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Retry' });
+          button.className = 'btn btn-ghost btn-sm';
+          button.addEventListener('click', retry);
+          status.append(' ', button);
+        }
+      }
     } finally {
       if (state === view && view.abort === controller) {
         view.abort = null;
@@ -356,13 +413,18 @@
 
   async function deep() {
     const view = state;
+    if (!view?.browser || view.abort) return;
     const request = deepRequest(browserRows(view),
       goalFor(view.browser).id, view.profiles, view.scope);
     if (!request.candidates.length) {
       $('hybridStatus').textContent = 'The browser found no eligible edits to verify.';
       return;
     }
-    const result = await calculate(view, request, true);
+    await showDeep(view, request);
+  }
+
+  async function showDeep(view, request) {
+    const result = await calculate(view, request, true, () => showDeep(view, request));
     if (result && state === view) {
       view.native = result;
       $('hybridStatus').textContent = '';
@@ -372,8 +434,20 @@
 
   async function submit(event) {
     const view = state;
-    if (!view?.browser || !['hybridItemForm', 'hybridSkillForm'].includes(event.target.id)) return;
+    if (!view?.browser || !['hybridItemForm', 'hybridSkillForm', 'hybridPairForm'].includes(event.target.id)) return;
     event.preventDefault();
+    if (view.abort) return;
+    if (event.target.id === 'hybridPairForm') {
+      const first = Number($('hybridPairFirst').value), second = Number($('hybridPairSecond').value);
+      const candidates = [first, second].map((index) => view.pairPicks[index].edits[0]);
+      if (target(candidates[0]) === target(candidates[1])) {
+        $('hybridStatus').textContent = 'Choose upgrades for two different gear slots or skill groups.';
+        return;
+      }
+      view.pairSelection = [identity(view.pairPicks[first]), identity(view.pairPicks[second])];
+      await showDeep(view, { operation: 'advisor', profiles: view.profiles, scope: view.scope, candidates, pairs: [[1, 2]], limit: 2 });
+      return;
+    }
     const request = { operation: 'advisor', profiles: view.profiles, scope: view.scope };
     const isItem = event.target.id === 'hybridItemForm';
     if (isItem) request.candidates = [{ kind: 'gear', slot: $('hybridItemSlot').value, raw: $('hybridItemText').value }];

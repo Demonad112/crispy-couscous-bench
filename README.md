@@ -26,7 +26,7 @@ A **Path of Building 2 (PoB2)** Build Codex with local import and inspection, a 
 3. In **Skills & Optimizer**, pick a group and a support to replace. In **Gear Workbench**, pick a slot and paste item tooltips separated by a line containing `===`. You can include a hypothetical top-roll target for a suitable rare. Compare both profiles side by side and rank by Full DPS, a defensive metric, Mana cost, or unreserved Spirit.
 4. Apply a candidate to the working build, undo it, or use **Save Snapshot** to copy the current PoB2 code or download text, native XML, or Markdown. Fresh snapshots carry the native saved stats. If settings changed since the last run, PoB recalculates those stats on import.
 
-The native API is `POST /api/workbench`. Worker `/health` reports the supported operations and the single PoB2 pin as `pob2_commit`. Every native op (Workbench, AutoConfig, `/api/calc`) runs on one daemon at commit `5b1fd93`, the same pin as the browser WASM data manifest (ADR-0001). The new comparisons receive native Lua results.
+The native API is `POST /api/workbench`. Worker `/health` reports the supported operations and the PoB2 pin as `pob2_commit`. Interactive calculations share a daemon, and fresh verification starts a separate LuaJIT process. Both use PoB2 commit `5b1fd93`, which matches the browser WASM data manifest (ADR-0001).
 
 Configuration Review covers the encounter type, recent critical hits and self-used skill conditions, imported on-kill assumptions for bosses, and Profane Ground. A Pinnacle boss profile assumes no adds. The recent-crit rule estimates one eligible critical roll per use over four seconds and enables the flag at 90% estimated uptime. Other imported conditions remain in effect. Gear targets use recorded or unambiguous native affix ranges and skip ambiguous hybrids and modified rolls. Full DPS is a theoretical sum of included skills. Support replacements keep the same configuration and Full DPS scope across both scenarios.
 
@@ -66,13 +66,19 @@ Automatic deployment is configured in `.github/workflows/pages.yml` on every pus
 2. In GitHub, open **Settings -> Pages** and ensure **Source** is set to **GitHub Actions**.
 3. The live static app publishes to `https://demonad112.github.io/crispy-couscous-bench/`.
 
+## Quick and Go deeper calculations
+
+Quick calculations run in browser WASM even when a LuaJIT worker is configured. Use **Go deeper** on the damage and defence cards to check the saved setup, calculate Full DPS, or view maximum hits. In Advanced, you can choose which skill groups count toward Full DPS.
+
+The upgrade advisor keeps its browser results and can test a shortlist or two compatible upgrades you select. In **Skills**, the Live Calc card can recheck What-If modifiers and flask effects or verify the original build in a fresh LuaJIT process. Each native action sends the build to the selected worker.
+
 ## Self-hosting the native LuaJIT worker (`worker/`)
 
 ### Private full-site preview
 
 From the repository root, build and start the standalone worker with the website mounted read-only.
 The preview serves the website and the native API on the same loopback origin. The browser starts
-with WASM and can call Calculate with Lua, Go deeper, AutoConfig, and Deep Analysis immediately.
+with WASM and can use Go deeper, Calculate with Lua, and AutoConfig immediately.
 
 ```bash
 docker build --target standalone -t pob2-live-worker worker/
@@ -88,7 +94,7 @@ mode is opt-in for standalone workers. GitHub Pages configures its worker separa
 
 ### Standalone API
 
-Set your worker URL under **Live Engine → Advanced** to use a self-hosted worker for **Calculate with Lua**. Static inspection and the existing browser tools can run locally.
+Under **Live Engine → Custom LuaJIT worker**, enter the base URL of a self-hosted or deployed worker and its optional bearer token. For a separate frontend origin, set the worker's `ALLOWED_ORIGIN` to that origin. Clearing the custom URL restores the site's deployed worker when one is available.
 
 ```bash
 cd worker

@@ -10,8 +10,10 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const { readFileSync } = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
+const { inflateSync } = require('node:zlib');
 const { chromium } = require('playwright');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -89,6 +91,43 @@ test('WASM calc returns groups and defences for the sample build', { timeout: CA
   assert.ok(res.groups.length > 0, 'expected socket groups');
   assert.ok(res.groups.some((g) => g.total_dps > 0), 'expected a group with DPS');
   assert.ok(res.defences_live.TotalEHP > 0, 'expected EHP');
+});
+
+test('Full DPS parity includes nonzero damage from DoT and minions', { timeout: CALC_TIMEOUT_MS }, async () => {
+  const native = process.env.POB2_LOCAL_NATIVE;
+  const fixtures = [
+    ['dot-contagion', 'Contagion', 116.45666666667],
+    ['minion-zombie', 'Raise Zombie', 32.323330783767],
+  ];
+  for (const [name, skill, nativeDps] of fixtures) {
+    const code = readFileSync(path.join(REPO_ROOT, 'tests/fixtures/corpus', `${name}.code.txt`), 'utf8').trim();
+    const input = inflateSync(Buffer.from(code, 'base64url')).toString();
+    const xml = await page.evaluate(({ input, skill }) => {
+      const doc = new DOMParser().parseFromString(input, 'application/xml');
+      const groups = [...doc.querySelectorAll('Skills Skill')];
+      const matching = groups.filter((group) => [...group.querySelectorAll('Gem')]
+        .some((gem) => gem.getAttribute('nameSpec') === skill));
+      if (matching.length !== 1) throw new Error(`Expected one skill group for ${skill}`);
+      for (const group of groups) group.setAttribute('includeInFullDPS', String(group === matching[0]));
+      return new XMLSerializer().serializeToString(doc);
+    }, { input, skill });
+    const browser = await inPage((engine, _sample, xml) => engine.runWasmParity(xml), xml);
+    assert.equal(browser.context.groups.length, 1, skill);
+    assert.ok(browser.stats.FullDPS > 0 && Math.abs(browser.stats.FullDPS - nativeDps) <= 0.1, skill);
+    if (native) {
+      const response = await fetch(`${native}/api/workbench`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ xml, operation: 'parity' }),
+      });
+      assert.equal(response.status, 200, skill);
+      const result = await response.json();
+      assert.equal(result.pob_commit, browser.pob2_commit, skill);
+      const nativeContext = Object.fromEntries(Object.keys(browser.context)
+        .map((key) => [key, result.baseline.context[key]]));
+      assert.deepEqual(nativeContext, browser.context, skill);
+      assert.ok(Math.abs(result.baseline.stats.FullDPS - browser.stats.FullDPS) <= 0.1, skill);
+    }
+  }
 });
 
 test('What-If and flasks-off evaluation restore the loaded build', { timeout: CALC_TIMEOUT_MS }, async () => {
@@ -400,6 +439,108 @@ test('Picking a scenario preset sends its overrides and shows its beginner copy'
   }
 });
 
+test('Configured native worker keeps Live Calc local, then retries Full DPS and runs fresh verification', { timeout: CALC_TIMEOUT_MS * 2 }, async () => {
+  const app = await browser.newPage();
+  app.setDefaultTimeout(45000);
+  const requests = [];
+  const native = process.env.POB2_LOCAL_NATIVE;
+  const endpoint = NATIVE_URL + '/custom';
+  const job = '1'.repeat(32);
+  const verifyJob = '2'.repeat(32);
+  let receivedFullRequest = false;
+  let verifyPolls = 0;
+  let scopedRequest;
+  const revision = '5b1fd93cb70fa032c8ad8643bf7cd9b8d55d55c1';
+  const fixture = { pob_commit: revision, baseline: { stats: { FullDPS: 1400, TotalEHP: 1000 }, contributions: [
+    { name: 'Test skill', count: 1, total: 1400 },
+  ] } };
+  await app.route(`${endpoint}/**`, async (route) => {
+    const request = route.request();
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization' };
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    const path = new URL(request.url()).pathname.replace('/custom', '');
+    requests.push({ path, token: request.headers().authorization });
+    const body = request.postDataJSON();
+    const reply = (status, json) => route.fulfill({ status, headers, json });
+    if (path === '/health') return reply(200, { status: 'ok' });
+    if (path === '/jobs/' + job) return reply(200, fixture);
+    if (path === '/jobs/' + verifyJob) {
+      return ++verifyPolls === 1 ? reply(429, { error: 'Polling limit reached.' }) : reply(200, fixture);
+    }
+    if (body?.operation === 'parity' && !receivedFullRequest) {
+      receivedFullRequest = true;
+      return reply(503, { error: 'Worker is temporarily unavailable.' });
+    }
+    if (body?.operation === 'parity' && Object.keys(body.scope || {}).length) scopedRequest = body.scope;
+    if (!native) {
+      return reply(202, { job_id: body?.operation === 'verify' ? verifyJob : job, status: 'queued' });
+    }
+    const upstream = await fetch(native + path, {
+      method: request.method(), headers: { 'Content-Type': 'application/json' }, body: request.postData(),
+    });
+    return reply(upstream.status, await upstream.json());
+  });
+  try {
+    await app.goto(`${baseUrl}/index.html`);
+    await app.evaluate(([url]) => {
+      window.PoB2LiveEngine.saveConfig(url, 'test-token');
+      document.getElementById('codeInput').value = window.PoB2SampleBuild.xml;
+      document.getElementById('btnDecode').click();
+    }, [endpoint]);
+    await app.locator('[data-tab="skills"]').click();
+    await app.locator('#btnRunLiveCalc').click();
+    await app.locator('#liveCalcMeta').filter({ hasText: /Quick · Browser WASM/ }).waitFor();
+    assert.deepEqual(requests, [], 'Quick must run without contacting LuaJIT');
+    await app.locator('[data-tab="overview"]').click();
+    const dps = app.locator('[data-go-deeper="dps"]');
+    await dps.locator('[data-gd-calculate]').click();
+    await dps.locator('[data-gd-quick-row]').waitFor();
+    const quick = await dps.locator('[data-gd-quick]').textContent();
+    await dps.locator('[data-gd-full]').click();
+    const full = app.locator('[data-gd-snapshot="full"]');
+    const retry = full.getByRole('button', { name: 'Retry' });
+    await retry.waitFor();
+    assert.equal(await dps.locator('[data-gd-quick]').textContent(), quick);
+    assert.ok(await dps.locator('[data-gd-quick-row]').isVisible());
+    await retry.click();
+    await full.locator('[data-gd-line]').filter({ hasText: /Full DPS/ }).waitFor();
+    await full.getByText('Before and after', { exact: true }).click();
+    await full.getByRole('columnheader', { name: /LuaJIT/ }).waitFor();
+    await app.evaluate(() => window.PoB2Levels.set('advanced'));
+    await full.getByText('Choose Full DPS skill groups').click();
+    const included = full.locator('[data-gd-group][data-imported="true"]').first();
+    await included.uncheck();
+    await dps.locator('[data-gd-full]').click();
+    await full.locator('[data-gd-why]').filter({ hasText: /selected skill groups/ }).waitFor();
+    assert.equal(scopedRequest[await included.getAttribute('data-gd-group')], false);
+    assert.ok(requests.every((row) => row.token === 'Bearer test-token'));
+    if (!native) assert.ok(requests.some((row) => row.path === '/jobs/' + job), 'custom deployed APIs should poll queued jobs');
+
+    await app.locator('[data-tab="skills"]').click();
+    await app.locator('[data-gd-verify]').click();
+    const verify = app.locator('[data-gd-snapshot="verify"]');
+    if (!native) {
+      await verify.locator('[data-gd-status]').filter({ hasText: 'Waiting in the Lua worker queue' }).waitFor();
+      await verify.getByRole('button', { name: 'Stop waiting' }).click();
+      await verify.getByText('Stopped waiting for LuaJIT.').waitFor();
+      assert.ok(await app.locator('#liveCalcMeta').isVisible());
+      await app.locator('[data-gd-verify]').click();
+    }
+    await verify.locator('[data-gd-line]').filter({ hasText: native ? /Fresh verification matched/ : /fresh recalculation/ }).waitFor();
+    assert.ok(await app.locator('#liveCalcMeta').isVisible());
+    if (native) {
+      await app.locator('#whatIfInput').fill('+200 to maximum Life\n+20% to Chaos Resistance');
+      await app.locator('[data-gd-modifiers]').click();
+      const modifiers = app.locator('[data-gd-snapshot="modifiers"]');
+      await modifiers.locator('[data-gd-line]').filter({ hasText: /All 2 modifiers combined/ }).waitFor();
+      await modifiers.getByText('Before and after', { exact: true }).click();
+      await modifiers.getByRole('rowheader', { name: 'Chaos max hit' }).waitFor();
+    }
+  } finally {
+    await app.close();
+  }
+});
+
 test('Level toggle changes which layers are open, gates scenario controls, and survives a reload', { timeout: CALC_TIMEOUT_MS }, async () => {
   const ctx = await browser.newContext();
   // Intermediate/Advanced pre-wake the Lua worker (Batch 9): answer its /health here instead of the real host.
@@ -598,12 +739,37 @@ test('hybrid advisor opens on import and keeps both profiles visible on a narrow
     await app.setViewportSize({ width: 390, height: 844 });
     assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 2), 'advisor overflows the mobile viewport');
     assert.ok(await panel.getByRole('columnheader', { name: 'Damage' }).first().isVisible());
-    const button = panel.getByRole('button', { name: 'Deep Analysis' });
+    const button = panel.getByRole('button', { name: 'Go deeper: compare upgrades' });
     await button.evaluate((control) => control.click());
     if (native) {
       await panel.getByText('Deep calculation', { exact: true }).waitFor();
       await panel.getByText('Compatible upgrades tested together', { exact: true }).waitFor();
-      await panel.getByRole('button', { name: 'Export pair XML' }).waitFor();
+      await panel.getByText('Before and after', { exact: true }).first().click();
+      await panel.getByRole('button', { name: 'Export pair XML' }).first().waitFor();
+      assert.equal(await panel.locator('#hybridContent > .hybrid-grid > article').count(), 3);
+      await panel.getByText('Choose two upgrades to test together', { exact: true }).click();
+      const pairRequests = [];
+      const trackPair = (request) => {
+        if (request.method() === 'POST' && request.url().endsWith('/api/workbench')) {
+          const body = request.postDataJSON();
+          if (body.operation === 'advisor') pairRequests.push(body);
+        }
+      };
+      app.on('request', trackPair);
+      await panel.getByRole('button', { name: 'Go deeper: test this pair' }).click();
+      await app.waitForFunction(() => !document.getElementById('hybridDeep').disabled &&
+        document.querySelectorAll('[aria-label="Compatible upgrades tested together"] > article').length === 1);
+      app.off('request', trackPair);
+      assert.equal(pairRequests[0]?.candidates.length, 2);
+      assert.deepEqual(pairRequests[0]?.pairs, [[1, 2]]);
+      const pair = panel.locator('[aria-label="Compatible upgrades tested together"] > article');
+      await pair.getByText('Before and after', { exact: true }).click();
+      const [download] = await Promise.all([
+        app.waitForEvent('download'), pair.getByRole('button', { name: 'Export pair XML' }).click(),
+      ]);
+      const exported = readFileSync(await download.path(), 'utf8');
+      const skills = await app.evaluate((text) => window.PoB2Decoder.decodeAndParse(text).skills.length, exported);
+      assert.ok(skills > 0, 'the tested pair should export a build that can be reimported');
     } else {
       await panel.getByText(/Connect a native worker/).waitFor();
       await panel.getByText('Browser calculation', { exact: true }).waitFor();

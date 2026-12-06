@@ -2842,17 +2842,10 @@ code {
 .gd-spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--border-brass); border-top-color: var(--accent-gold); border-radius: 50%; animation: gd-spin 0.9s linear infinite; vertical-align: -0.1em; }
 @keyframes gd-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gd-spinner { animation: none; } }
-.gd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
-.gd-cell { display: inline-flex; align-items: baseline; gap: 0.4rem; }
-.gd-k { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
-.gd-cell strong { font-family: var(--font-mono); color: var(--ink-vellum); }
 .gd-label { font-size: 0.7rem; font-family: var(--font-mono); color: var(--ink-subtle); border: 1px solid var(--border-hairline); border-radius: 3px; padding: 0 0.3rem; }
-.gd-arrow { color: var(--accent-gold); }
-.gd-bar { height: 4px; background: var(--surface-raised); border-radius: 2px; overflow: hidden; }
-.gd-bar span { display: block; height: 100%; min-width: 2px; }
-.gd-bar .is-up { background: var(--signal-safe); }
-.gd-bar .is-down { background: var(--signal-ember); }
-.gd-bar .is-same { background: var(--signal-info); }
+[data-gd-snapshot], .gd-result { min-width: 0; }
+[data-gd-snapshot] > details { margin-block: .5rem; }
+.go-deeper summary, [data-gd-snapshot] summary { cursor: pointer; }
 .gd-line { margin: 0; font-size: 0.85rem; color: var(--ink-vellum); }
 .gd-banner { font-size: 0.8rem; color: var(--signal-warn); border: 1px solid var(--signal-warn); border-radius: 4px; padding: 0.35rem 0.55rem; }
 
