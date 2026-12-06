@@ -20,7 +20,9 @@ import base64
 from collections import OrderedDict, deque
 import hashlib
 import json
+import mimetypes
 import os
+from pathlib import Path
 import re
 import select
 import shutil
@@ -39,6 +41,10 @@ from workbench_request import OPERATIONS, validate as validate_workbench
 LAMBDA_MODE = os.environ.get("POB2_LAMBDA") == "1"
 PORT = int(os.environ.get("PORT", "8080"))
 POB2_DIR = os.environ.get("POB2_DIR", "/opt/PathOfBuilding-PoE2")
+PREVIEW_SITE_DIR = os.environ.get("POB2_PREVIEW_SITE_DIR") if not LAMBDA_MODE else None
+PREVIEW_ASSET = re.compile(
+    r"/(?:index\.html|styles\.css|js/[\w-]+\.js|wasm/[\w.-]+\.(?:wasm|js|json|gz)|worker/workbench\.lua)"
+)
 API_TOKEN = os.environ.get("API_TOKEN", "").strip()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*").strip()
 CALC_TIMEOUT = int(os.environ.get("CALC_TIMEOUT", "90"))
@@ -696,11 +702,39 @@ class WorkerHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_HEAD(self):
+        if self._serve_preview(self.path.partition("?")[0]):
+            return
         self.send_response(200)
         self._send_cors_headers()
         self.end_headers()
 
+    def _serve_preview(self, path):
+        if not PREVIEW_SITE_DIR:
+            return False
+        if path == "/":
+            path = "/index.html"
+        if not PREVIEW_ASSET.fullmatch(path):
+            return False
+        root = Path(PREVIEW_SITE_DIR).resolve()
+        asset = (root / path[1:]).resolve()
+        if not asset.is_relative_to(root) or not asset.is_file():
+            return False
+        if path == "/js/aws-endpoint.js":
+            content = b"window.POB2_HOSTED_AWS_ENDPOINT = window.location.origin;\n"
+        else:
+            content = asset.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mimetypes.guess_type(asset.name)[0] or "application/octet-stream")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(content)
+        return True
+
     def do_GET(self):
+        if self._serve_preview(self.path.partition("?")[0]):
+            return
         path = self.path.split("?", 1)[0].rstrip("/")
         if LAMBDA_MODE and path == "/readyz":
             # Lambda starts Lua on the first calculation. The request waits for the

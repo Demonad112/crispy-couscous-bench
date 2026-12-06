@@ -35,9 +35,10 @@ jobs:
           import re
           from pathlib import Path
 
-          endpoint = os.environ["ENDPOINT"].strip().rstrip("/")
-          if endpoint and not re.fullmatch(r"https://[a-z0-9]+\.lambda-url\.us-east-2\.on\.aws", endpoint):
-              raise SystemExit("POB2_PUBLIC_AWS_ENDPOINT is not a us-east-2 Lambda Function URL")
+          configured = os.environ["ENDPOINT"].strip()
+          endpoint = (configured or Path("aws/pages-api-url.txt").read_text().strip()).rstrip("/")
+          if endpoint and not re.fullmatch(r"https://[a-z0-9]+\.execute-api\.us-east-2\.amazonaws\.com/prod", endpoint):
+              raise SystemExit("POB2_PUBLIC_AWS_ENDPOINT must be the production API Gateway HTTPS URL")
           Path("js/aws-endpoint.js").write_text(f"window.POB2_HOSTED_AWS_ENDPOINT = {json.dumps(endpoint)};\n")
           PY
       - name: Upload artifact

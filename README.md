@@ -68,6 +68,26 @@ Automatic deployment is configured in `.github/workflows/pages.yml` on every pus
 
 ## Self-hosting the native LuaJIT worker (`worker/`)
 
+### Private full-site preview
+
+From the repository root, build and start the standalone worker with the website mounted read-only.
+The preview serves the website and the native API on the same loopback origin. The browser starts
+with WASM and can call Calculate with Lua, Go deeper, AutoConfig, and Deep Analysis immediately.
+
+```bash
+docker build --target standalone -t pob2-live-worker worker/
+docker run --rm --name pob2-private-preview \
+  -p 127.0.0.1:3000:8080 \
+  -e POB2_PREVIEW_SITE_DIR=/site \
+  -e ALLOWED_ORIGIN=http://127.0.0.1:3000 \
+  -v "$PWD:/site:ro" pob2-live-worker
+```
+
+Open `http://127.0.0.1:3000` in a browser on the machine running Docker. The site-serving
+mode is opt-in for standalone workers. GitHub Pages configures its worker separately.
+
+### Standalone API
+
 Set your worker URL under **Live Engine → Advanced** to use a self-hosted worker for **Calculate with Lua**. Static inspection and the existing browser tools can run locally.
 
 ```bash

@@ -418,6 +418,22 @@ class TestHttpEndpoints(unittest.TestCase):
     def _url(self, path):
         return f"http://127.0.0.1:{self.port}{path}"
 
+    def test_private_preview_serves_browser_advisor_and_same_origin_config(self):
+        site = Path(__file__).resolve().parent.parent
+        with mock.patch.object(server, "PREVIEW_SITE_DIR", str(site)):
+            with urllib.request.urlopen(self._url("/js/aws-endpoint.js"), timeout=5) as response:
+                self.assertIn(b"window.location.origin", response.read())
+            with urllib.request.urlopen(self._url("/worker/workbench.lua?v=advisor1"), timeout=5) as response:
+                self.assertEqual(response.read(), (site / "worker/workbench.lua").read_bytes())
+            with self.assertRaises(urllib.error.HTTPError) as private_file:
+                urllib.request.urlopen(self._url("/worker/server.py"), timeout=5)
+            self.assertEqual(private_file.exception.code, 404)
+
+        with mock.patch.object(server, "PREVIEW_SITE_DIR", None):
+            with self.assertRaises(urllib.error.HTTPError) as api_only:
+                urllib.request.urlopen(self._url("/js/aws-endpoint.js"), timeout=5)
+            self.assertEqual(api_only.exception.code, 404)
+
     def test_health_endpoint_telemetry(self):
         with urllib.request.urlopen(self._url("/health"), timeout=5) as resp:
             self.assertEqual(resp.status, 200)

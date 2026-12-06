@@ -311,7 +311,12 @@
     $('hybridStatus').textContent = native ? 'Testing the shortlist and compatible pairs in native PoB2…' : 'Calculating with browser PoB2…';
     try {
       const method = native ? 'runWorkbench' : 'runAdvisor';
-      const result = await global.PoB2LiveEngine[method](view.xml, request, controller.signal);
+      const result = await global.PoB2LiveEngine[method](view.xml, request, controller.signal, (status) => {
+        if (state === view && view.abort === controller) {
+          $('hybridStatus').textContent = status === 'queued'
+            ? 'Deep Analysis is queued…' : 'Testing shortlisted swaps and compatible pairs in native PoB2…';
+        }
+      });
       if (state !== view || view.abort !== controller) return;
       if (native && result.build_id && view.browser?.build_id && result.build_id !== view.browser.build_id) {
         throw new Error('The native worker returned results for a different build. Browser results are still available.');

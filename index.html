@@ -1106,16 +1106,16 @@
 
       <div class="wasm-status-card render-status-card">
         <div class="wasm-status-head">
-          <strong>Hosted AWS LuaJIT Server (Optional Override)</strong>
+          <strong>Native LuaJIT Server</strong>
           <span id="renderModalBadge" class="tag-chip">Standby</span>
         </div>
         <p class="panel-desc" style="margin:0.35rem 0 0.75rem">
-          Routes calculations to the native <code>LuaJIT 2.1</code> Docker worker on AWS Lambda when available. Useful for offloading RAM on older/mobile devices or cross-checking native LuaJIT vs. WASM results. The first calculation may take longer while PoB starts.
+          The native <code>LuaJIT 2.1</code> worker runs deeper calculations. You can also use it for standard live calculations. The first calculation may take longer while PoB starts.
         </p>
         <div class="export-actions" style="margin-top:0">
-          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use AWS LuaJIT Server</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnUseRenderWorker">Use Native LuaJIT Server</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnSwitchToWasmQuick" hidden>Switch Back to WASM</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnTestRenderQuick">Test AWS /health</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnTestRenderQuick">Test Native Worker</button>
         </div>
       </div>
 

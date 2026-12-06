@@ -214,6 +214,44 @@
     }
   }
 
+  function waitForJobPoll(signal) {
+    return new Promise((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(new DOMException('Calculation cancelled', 'AbortError'));
+        return;
+      }
+      const abort = () => {
+        clearTimeout(timer);
+        reject(new DOMException('Calculation cancelled', 'AbortError'));
+      };
+      const timer = setTimeout(() => {
+        signal?.removeEventListener('abort', abort);
+        resolve();
+      }, 2200);
+      signal?.addEventListener('abort', abort, { once: true });
+    });
+  }
+
+  async function fetchNative(endpoint, path, init, timeoutMs, onJobStatus) {
+    let response = await fetchWithTimeout(`${endpoint}${path}`, init, timeoutMs);
+    if (response.status !== 202 || endpoint !== HOSTED_AWS_ENDPOINT) return response;
+    const job = await response.json();
+    if (typeof job.job_id !== 'string' || !/^[a-f0-9]{32}$/.test(job.job_id)) {
+      throw new Error('The native worker returned an invalid calculation ID. Please retry.');
+    }
+    const deadline = Date.now() + 120000;
+    onJobStatus?.(job.status);
+    while (Date.now() < deadline) {
+      await waitForJobPoll(init.signal);
+      response = await fetchWithTimeout(`${endpoint}/jobs/${job.job_id}`, { signal: init.signal },
+        Math.max(1, Math.min(10000, deadline - Date.now())));
+      if (response.status === 429) continue;
+      if (response.status !== 202) return response;
+      onJobStatus?.((await response.json()).status);
+    }
+    throw new Error('The native calculation timed out. Please retry.');
+  }
+
   function rememberServerTimeouts(ep, health) {
     const t = health && health.timeouts;
     if (!t) return;
@@ -336,7 +374,7 @@
         mode: options.mode || 'mapping',
         what_if_mods: Array.isArray(options.whatIfMods) ? options.whatIfMods : [],
       };
-      const res = await fetchWithTimeout(`${cfg.endpoint}/api/calc`, {
+      const res = await fetchNative(cfg.endpoint, '/api/calc', {
         method: 'POST',
         headers: buildHeaders(cfg.token),
         body: JSON.stringify(payload),
@@ -382,12 +420,12 @@
   async function runDeepRequest(path, body, options = {}) {
     const ep = requireNativeEndpoint(getAutoConfigEndpoint());
     const cfg = getConfig();
-    const res = await fetchWithTimeout(`${ep}${path}`, {
+    const res = await fetchNative(ep, path, {
       method: 'POST',
       headers: buildHeaders(tokenFor(ep, cfg)),
       body: JSON.stringify(body || {}),
       signal: options.signal,
-    }, options.timeoutMs || GO_DEEPER_TIMEOUT_MS);
+    }, options.timeoutMs || GO_DEEPER_TIMEOUT_MS, options.onJobStatus);
     let json;
     try {
       json = JSON.parse(await res.text());
@@ -406,17 +444,17 @@
     return runWasmWorkerTask({ type: 'parity', xml }, { signal });
   }
 
-  async function runWorkbench(xml, request, signal) {
+  async function runWorkbench(xml, request, signal, onJobStatus) {
     const config = getConfig();
     const endpoint = requireNativeEndpoint(config.endpoint || HOSTED_AWS_ENDPOINT);
     let response;
     try {
-      response = await fetchWithTimeout(`${endpoint}/api/workbench`, {
+      response = await fetchNative(endpoint, '/api/workbench', {
         method: 'POST',
         headers: buildHeaders(tokenFor(endpoint, config)),
         body: JSON.stringify({ ...request, xml }),
         signal,
-      }, requestTimeoutFor(endpoint));
+      }, requestTimeoutFor(endpoint), onJobStatus);
     } catch (error) {
       if (error.name === 'AbortError') throw error;
       if (error.message && error.message.includes('timed out')) throw error;
@@ -479,7 +517,7 @@
   async function postAutoConfig(path, body) {
     const cfg = getConfig();
     const ep = requireNativeEndpoint(getAutoConfigEndpoint());
-    const res = await fetchWithTimeout(`${ep}${path}`, {
+    const res = await fetchNative(ep, path, {
       method: 'POST',
       headers: buildHeaders(tokenFor(ep, cfg)),
       body: JSON.stringify(body || {}),

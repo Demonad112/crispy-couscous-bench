@@ -1833,7 +1833,7 @@
         refreshEngineStatusUi();
         const resEl = $('engineTestResult');
         resEl.style.color = '#8ee0b2';
-        resEl.textContent = 'Switched to Hosted AWS LuaJIT Server. The first calculation may take longer while PoB starts.';
+        resEl.textContent = 'Switched to the native LuaJIT server. The first calculation may take longer while PoB starts.';
       });
     }
 
