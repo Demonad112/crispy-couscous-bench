@@ -31,6 +31,7 @@ def calculate(base, path, payload, label, *, expect_queued=False):
     status, _, body = request(base, path, payload)
     accepted = round(time.monotonic() - start, 2)
     queued = status == 202
+    job = None
     if expect_queued:
         assert queued, f"{label} must return HTTP 202, got {status}"
     if queued:
@@ -38,10 +39,16 @@ def calculate(base, path, payload, label, *, expect_queued=False):
         until = time.monotonic() + 120
         while status in (202, 429) and time.monotonic() < until:
             time.sleep(2.2)
-            status, _, body = request(base, f"/jobs/{job}")
+            try:
+                status, _, body = request(base, f"/jobs/{job}")
+            except OSError as error:
+                elapsed = round(time.monotonic() - start, 2)
+                raise RuntimeError(
+                    f"{label}: job ID {job}, elapsed {elapsed}s, last HTTP {status}: {error}"
+                ) from error
     elapsed = round(time.monotonic() - start, 2)
     print(json.dumps({"trial": label, "status": status, "seconds": elapsed,
-                      "accepted_seconds": accepted, "queued": queued}), flush=True)
+                      "accepted_seconds": accepted, "queued": queued, "job_id": job}), flush=True)
     assert status == 200, body[:500]
     return json.loads(body)
 
