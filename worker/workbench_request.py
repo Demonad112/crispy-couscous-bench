@@ -6,6 +6,7 @@ OPERATIONS = ("review", "scan", "support_options", "compare", "apply", "verify",
 PROFILES = ("mapping", "boss")
 BOOLEAN_OPTIONS = {
     "conditionCritRecently", "conditionKilledRecently", "conditionEnemyOnProfaneGround",
+    "conditionKilledShockedLast3Seconds",
     "conditionUsedSkillRecently", "conditionAttackedRecently", "conditionCastSpellRecently", "conditionHitRecently",
 }
 

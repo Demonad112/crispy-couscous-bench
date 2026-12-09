@@ -78,6 +78,9 @@ def main():
     initial = timed("first calculation, two candidates and a pair", small)
     assert initial["pairs"][0]["usable"] and initial["results"][0]["usable"]
     assert initial["baselines"]["boss"]["context"]["config"]["conditionCritRecently"] is False
+    shocked_kill = "conditionKilledShockedLast3Seconds"
+    assert initial["baselines"]["boss"]["context"]["config"][shocked_kill] is False
+    assert initial["baselines"]["mapping"]["context"]["config"][shocked_kill] is True
     assert set(initial["baselines"]) == {"mapping", "boss"}
     assert {step["id"] for step in initial["rotation"]} >= {"sustain"}
     assert all(step["stats"]["TotalEHP"] > 0 for step in initial["rotation"])

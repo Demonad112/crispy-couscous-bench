@@ -1524,7 +1524,7 @@ let advisorInstalled = false;
 async function runAdvisor(msg) {
   await ensureInitialized();
   if (!advisorInstalled) {
-    const response = await fetch(resolveUrl('../worker/workbench.lua?v=advisor1'));
+    const response = await fetch(resolveUrl('../worker/workbench.lua?v=advisor2'));
     if (!response.ok) throw new Error('The browser upgrade advisor could not load its calculation module.');
     wasmModule.FS.writeFile('/pob2/workbench.lua', await response.text());
     execLuaJson(`
