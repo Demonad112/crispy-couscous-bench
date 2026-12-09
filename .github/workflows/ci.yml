@@ -57,6 +57,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: WASM worker end-to-end tests
         run: node --test tests/e2e/wasm-worker.test.cjs
+      - name: Release smoke failure diagnostics
+        run: node --test tests/e2e/public-smoke.test.cjs
 
   docker:
     if: inputs.public_api_url == ''
@@ -93,13 +95,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check the deployed API
+      - name: Check the AWS API and job polling
         run: |
           [[ "$PUBLIC_API_URL" =~ ^https://[a-z0-9]+\.execute-api\.us-east-2\.amazonaws\.com/(test|prod)$ ]]
           python3 scripts/validate_public_api.py "$PUBLIC_API_URL" --quick --quick-to-deep
       - name: Install Playwright and Chromium
+        id: playwright
+        if: ${{ !cancelled() }}
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
-      - name: Check signed-out browser calculations
+      - name: Check Pages assets, browser WASM, and AWS job polling
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         run: node scripts/validate_public_browser.cjs "$PUBLIC_API_URL"

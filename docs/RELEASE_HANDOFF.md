@@ -27,6 +27,7 @@ The stage is configured for four requests per second with burst eight, with a sh
 ## Operations and rollback
 
 - Dispatch `CI` with `public_api_url` set to `https://ta1a3lacbd.execute-api.us-east-2.amazonaws.com/prod` to rerun the API and browser smoke checks.
+- In the signed-out browser smoke log, **Pages assets** covers the page, its scripts and stylesheets, and the hosted endpoint configuration. **Browser WASM** covers build import and Quick startup before any AWS calculation is submitted. **AWS job polling** covers queued verification and the selected upgrade pair. Look for the job ID, elapsed time, and last poll status in the log. The API check also exercises the queued What-If batch and logs the ID, duration, and final HTTP status of each job.
 - Pages uses `POB2_PUBLIC_AWS_ENDPOINT` when set, otherwise `aws/pages-api-url.txt`. Clear both and redeploy Pages for WASM-only operation. [AWS deployment and rollback](AWS_DEPLOYMENT.md)
 - To restore the previous production worker, use digest `sha256:b02bcd285b0e4c3e28879a846f626576eaed5b89f8ca1ee5b9077539abbf5528`. To restore the previous bridge, render the template from `c09b31e` and use `AsyncCalculations=advisor,compare,/autoconfig/apply,/autoconfig/export`. Keep the Function URL IAM-protected.
 - For local testing, use the private full-site preview in the [README](../README.md).
