@@ -120,15 +120,32 @@ def check(corpus, endpoint):
     soft.run("evidence", evidence_block)
 
     def boss_block():
-        boss_decisions = {row["key"]: row for row in review["profiles"]["boss"]["decisions"]}
+        boss = review["profiles"]["boss"]
+        boss_decisions = {row["key"]: row for row in boss["decisions"]}
         soft(bool(boss_decisions["enemyIsBoss"]["imported_default"]), "enemyIsBoss imported_default",
              boss_decisions["enemyIsBoss"])
         ground = boss_decisions["conditionEnemyOnProfaneGround"]
         soft(ground["borderline"] and ground["value"] is False, "Profane Ground borderline and off", ground)
-        soft.close(ground["on_minus_off"]["FullDPS"], B_GROUND_ON_MINUS_OFF, abs=0.01,
+        shocked_kill = "conditionKilledShockedLast3Seconds"
+        decision = boss_decisions[shocked_kill]
+        soft(decision["imported"] is True and decision["value"] is False,
+             "shocked kill is removed in the add-free boss profile", decision)
+        soft(review["baseline"]["context"]["config"][shocked_kill] is True,
+             "shocked kill stays on in the imported baseline")
+        soft(review["profiles"]["mapping"]["context"]["config"][shocked_kill] is True,
+             "shocked kill stays on in mapping")
+        soft(boss["context"]["config"][shocked_kill] is False and boss["stats"]["FullDPS"] < base["FullDPS"],
+             "boss Full DPS is recalculated with shocked kill off", boss["stats"]["FullDPS"])
+        manual = calculate("review", manual={"boss": {
+            "conditionEnemyOnProfaneGround": True, shocked_kill: True,
+        }})["profiles"]["boss"]
+        manual_decisions = {row["key"]: row for row in manual["decisions"]}
+        soft(manual_decisions[shocked_kill]["manual"] and manual["context"]["config"][shocked_kill] is True,
+             "manual shocked-kill override supports fights with adds", manual_decisions[shocked_kill])
+        soft.close(manual_decisions["conditionEnemyOnProfaneGround"]["on_minus_off"]["FullDPS"],
+                   B_GROUND_ON_MINUS_OFF, abs=0.01,
                    label="Profane Ground on_minus_off FullDPS")
-        manual = calculate("review", manual={"boss": {"conditionEnemyOnProfaneGround": True}})
-        soft.close(manual["profiles"]["boss"]["stats"]["FullDPS"], B_MANUAL_GROUND_FULL_DPS, abs=0.02,
+        soft.close(manual["stats"]["FullDPS"], B_MANUAL_GROUND_FULL_DPS, abs=0.02,
                    label="manual Profane Ground boss FullDPS")
     soft.run("boss decisions", boss_block)
 

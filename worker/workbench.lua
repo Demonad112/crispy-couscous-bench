@@ -278,9 +278,14 @@ local function criticalUptime(out)
 end
 
 local profileNames = { "mapping", "boss" }
+local sustainedBossKillConditions = {
+  "conditionKilledRecently", "conditionKilledShockedLast3Seconds",
+}
+
 local reviewFields = {
   enemyIsBoss = "Enemy type", conditionCritRecently = "Crit Recently",
   conditionKilledRecently = "Killed Recently", conditionEnemyOnProfaneGround = "Enemy on Profane Ground",
+  conditionKilledShockedLast3Seconds = "Killed a Shocked enemy in the last 3 seconds",
   conditionUsedSkillRecently = "Used a Skill Recently", conditionAttackedRecently = "Attacked Recently",
   conditionCastSpellRecently = "Cast a Spell Recently", conditionHitRecently = "Hit Recently",
 }
@@ -305,6 +310,13 @@ local function reviewProfile(imported, base, name, manual)
   end
   local boss = name == "boss"
   propose("enemyIsBoss", boss and "Pinnacle" or "None", boss and "Models a sustained Pinnacle boss fight." or "Models clearing ordinary map enemies.")
+  if boss then
+    for _, key in ipairs(sustainedBossKillConditions) do
+      if imported[key] == true then
+        propose(key, false, "The sustained profile assumes a single target without adds.")
+      end
+    end
+  end
   local enemy = configure(imported, overlay)
   if isShown("conditionCritRecently") or imported.conditionCritRecently == true then
     local neutral = copy(overlay)
@@ -316,9 +328,6 @@ local function reviewProfile(imported, base, name, manual)
       and string.format("Estimated %.1f%% chance of a crit in four seconds using the selected skill, measured with this flag off.", uptime * 100)
       or "PoB did not report enough main-skill data to establish recent crit uptime."
     propose("conditionCritRecently", enabled, reason, uptime == nil or (uptime >= 0.5 and not enabled))
-  end
-  if boss and imported.conditionKilledRecently == true then
-    propose("conditionKilledRecently", false, "The sustained profile assumes a single target without adds.")
   end
   local hasProfaneRitual = false
   for _, group in ipairs(build.skillsTab.socketGroupList) do
@@ -633,7 +642,9 @@ local activeAlternatives = { FireballPlayer = "SparkPlayer", SparkPlayer = "Fire
 
 local function advisorProfiles(imported, request)
   local profiles = { mapping = { enemyIsBoss = "None" }, boss = { enemyIsBoss = "Pinnacle" } }
-  if imported.conditionKilledRecently then profiles.boss.conditionKilledRecently = false end
+  for _, key in ipairs(sustainedBossKillConditions) do
+    if imported[key] == true then profiles.boss[key] = false end
+  end
   for name, values in pairs(request.profiles or {}) do
     for key, value in pairs(values) do profiles[name][key] = value end
   end
